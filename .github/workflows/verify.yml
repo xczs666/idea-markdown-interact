@@ -1,0 +1,38 @@
+name: Verify plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Use the validated npm lockfile resolver
+        run: npm install --global npm@11.20.0 --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+      - name: Build universal macOS distribution
+        run: ./gradlew buildPlugin assembleMacDistribution verifyPluginStructure --console=plain
+      - name: Run runtime and browser regressions
+        env:
+          CROSSNOTE_MODULE_PATH: ${{ github.workspace }}/build/generated/bundled-runtime/universal/npm/node_modules/crossnote
+          PLANTUML_JAR: ${{ github.workspace }}/build/generated/bundled-runtime/universal/plantuml/plantuml-1.2026.6.jar
+          MERMAID_ASSET_PATH: ${{ github.workspace }}/build/generated/mermaid-resources/crossnote/mermaid.min.js
+          ZENUML_ASSET_PATH: ${{ github.workspace }}/build/generated/mermaid-resources/crossnote/mermaid-zenuml.js
+        run: node --test --test-concurrency=1 tests/*.test.cjs
+      - name: Check API compatibility (IDEA 2023.3.8)
+        run: ./gradlew verifyPlugin --console=plain

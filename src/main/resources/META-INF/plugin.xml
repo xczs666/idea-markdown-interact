@@ -1,0 +1,69 @@
+<idea-plugin url="https://github.com/xczs666/idea-markdown-interact">
+  <id>com.github.crossnotepreview</id>
+  <name>Markdown Interact</name>
+  <vendor url="https://github.com/xczs666">xczs666</vendor>
+  <description><![CDATA[
+    <p>Edit Markdown and diagram text directly in the preview. Markdown Interact
+    connects a rendered label to its source so you can navigate with one click
+    and edit with a double click.</p>
+    <ul>
+      <li>Local SVG rendering for PlantUML and Mermaid, including ZenUML.</li>
+      <li>Edit verified diagram labels, Markdown paragraphs, headings, lists and tables.</li>
+      <li>Source selection, conflict checks and undoable edits inside the IDE.</li>
+      <li>A draggable table of contents, synchronized scrolling and static browser/PDF export.</li>
+    </ul>
+    <p><b>Requirements:</b> macOS, IntelliJ IDEA 2022.3–2026.1 with the bundled Markdown
+    plugin, and Node.js 18 or later. One ZIP supports Apple Silicon and Intel Macs.
+    PDF export also requires an installed Chrome, Edge or Chromium browser.
+    Windows, Linux and remote development have not been validated.</p>
+    <p><b>Enable after installation:</b> open
+    <b>Settings → Languages &amp; Frameworks → Markdown</b>, set
+    <b>Preview rendering engine → Markdown Interact</b>, and click <b>Apply → OK</b>.
+    Older IDEA versions call this setting <b>Preview providers</b>.
+    Open a Markdown file and select <b>Editor and Preview</b> or <b>Preview</b> in the editor toolbar.
+    Installing the plugin does not automatically change the preview rendering engine.</p>
+    <p>Powered by Crossnote. Rendering uses local processes. Documents can reference
+    local files and remote resources; open trusted Markdown only.</p>
+    <p><a href="https://github.com/xczs666/idea-markdown-interact">Source and documentation</a>
+    · <a href="https://github.com/xczs666/idea-markdown-interact/issues">Issue tracker</a>
+    · <a href="https://github.com/xczs666/idea-markdown-interact/blob/main/PRIVACY.md">Privacy</a></p>
+  ]]></description>
+  <change-notes><![CDATA[
+    <p>0.1.8: Use public dependency download URLs and provide a universal macOS runtime,
+    plugin artwork, public documentation and third-party license/source notices.
+    Includes interactive Markdown, PlantUML and Mermaid text editing.</p>
+  ]]></change-notes>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>org.intellij.plugins.markdown</depends>
+
+  <extensions defaultExtensionNs="org.intellij.markdown">
+    <html.panel.provider implementation="com.github.crossnotepreview.CrossnoteHtmlPanelProvider" />
+  </extensions>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <applicationService serviceImplementation="com.github.crossnotepreview.CrossnoteRuntimeService" />
+    <applicationService serviceImplementation="com.github.crossnotepreview.CrossnoteSettings" />
+    <notificationGroup id="Crossnote Preview" displayType="BALLOON" isLogByDefault="true"
+        bundle="messages.MarkdownInteractBundle" key="notification.group.markdown.interact" />
+    <applicationConfigurable
+        id="com.github.crossnotepreview.settings"
+        parentId="tools"
+        displayName="Markdown Interact"
+        instance="com.github.crossnotepreview.CrossnoteConfigurable" />
+  </extensions>
+
+  <actions>
+    <action
+        id="com.github.crossnotepreview.OpenInBrowser"
+        class="com.github.crossnotepreview.OpenCrossnoteInBrowserAction"
+        text="使用 Markdown Interact 在浏览器中打开"
+        description="使用 Markdown Interact 渲染当前 Markdown，并在默认浏览器中打开">
+      <add-to-group group-id="EditorPopupMenu" anchor="last" />
+    </action>
+    <action id="com.github.crossnotepreview.ExportPdf" class="com.github.crossnotepreview.ExportCrossnotePdfAction"
+        text="使用 Markdown Interact 导出 PDF" description="将当前 Markdown 导出为 PDF">
+      <add-to-group group-id="EditorPopupMenu" anchor="last" />
+    </action>
+  </actions>
+</idea-plugin>

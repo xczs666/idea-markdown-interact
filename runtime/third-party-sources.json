@@ -1,0 +1,122 @@
+[
+  {
+    "filename": "plantuml-1.2026.6-source.zip",
+    "url": "https://codeload.github.com/plantuml/plantuml/zip/6287b33c5d1be2f7b0d480687d0b5a1accbd7971",
+    "sha256": "0bb80039e90d1e1e857c8b017c9ce3d215e9dc4e943464355c356982ec64aad1",
+    "component": "PlantUML 1.2026.6; includes upstream build scripts"
+  },
+  {
+    "filename": "dvi2html-0.0.1-source.zip",
+    "url": "https://codeload.github.com/prinsss/dvi2html/zip/3d631d76719ebbf7e862acb6ec649fb383b26ed2",
+    "sha256": "fd1c6017ef3a83efe870f8686098690461902e960a4fd7c8576ee8423aff541a",
+    "component": "@prinsss/dvi2html 0.0.1; npm gitHead; includes upstream build scripts"
+  },
+  {
+    "filename": "jlatexmath-1.0.7-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/scilab/forge/jlatexmath/1.0.7/jlatexmath-1.0.7-sources.jar",
+    "sha256": "7b5854eb1dc42e82638a2bccfdb6dd63b087e1db941bf328ff2ab323b4647bd5",
+    "component": "org.scilab.forge:jlatexmath:1.0.7"
+  },
+  {
+    "filename": "org.eclipse.elk.alg.layered-0.10.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/org.eclipse.elk.alg.layered/0.10.0/org.eclipse.elk.alg.layered-0.10.0-sources.jar",
+    "sha256": "fa9144ac006f56188442d9a9076e81d9610e3c225559f5b95265bc07300e6c39",
+    "component": "org.eclipse.elk:org.eclipse.elk.alg.layered:0.10.0"
+  },
+  {
+    "filename": "org.eclipse.elk.alg.mrtree-0.10.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/org.eclipse.elk.alg.mrtree/0.10.0/org.eclipse.elk.alg.mrtree-0.10.0-sources.jar",
+    "sha256": "21716a68d8456134be1f511c195b9a669066228346cda3394a20e0c6d4492bf5",
+    "component": "org.eclipse.elk:org.eclipse.elk.alg.mrtree:0.10.0"
+  },
+  {
+    "filename": "org.eclipse.elk.alg.common-0.10.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/org.eclipse.elk.alg.common/0.10.0/org.eclipse.elk.alg.common-0.10.0-sources.jar",
+    "sha256": "e8e6cad6f65664d3c8474ef92810c916f0c4914a56c0d28ee237495418994d02",
+    "component": "org.eclipse.elk:org.eclipse.elk.alg.common:0.10.0"
+  },
+  {
+    "filename": "org.eclipse.elk.core-0.10.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/org.eclipse.elk.core/0.10.0/org.eclipse.elk.core-0.10.0-sources.jar",
+    "sha256": "ae6b85e96ca1066329129027dd145ac8dfa876b929036910a29019c0adc7745e",
+    "component": "org.eclipse.elk:org.eclipse.elk.core:0.10.0"
+  },
+  {
+    "filename": "openpdf-3.0.5-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/github/librepdf/openpdf/3.0.5/openpdf-3.0.5-sources.jar",
+    "sha256": "2f639a67be2e19f000bf9a9e004a9dd2db1256df8be9f76c7cd58706efd88406",
+    "component": "com.github.librepdf:openpdf:3.0.5"
+  },
+  {
+    "filename": "jlatexmath-font-greek-1.0.7-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/scilab/forge/jlatexmath-font-greek/1.0.7/jlatexmath-font-greek-1.0.7-sources.jar",
+    "sha256": "7a1897a01fe405ea194c5047f2e7760be7bfd692838fd169cfbdb25f5f5cb7ac",
+    "component": "org.scilab.forge:jlatexmath-font-greek:1.0.7"
+  },
+  {
+    "filename": "jlatexmath-font-cyrillic-1.0.7-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/scilab/forge/jlatexmath-font-cyrillic/1.0.7/jlatexmath-font-cyrillic-1.0.7-sources.jar",
+    "sha256": "44bde44d2fb8ef0532fb69b366d956bc684ad5a553230c7797589139a4343d30",
+    "component": "org.scilab.forge:jlatexmath-font-cyrillic:1.0.7"
+  },
+  {
+    "filename": "org.eclipse.elk.graph-0.10.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/org.eclipse.elk.graph/0.10.0/org.eclipse.elk.graph-0.10.0-sources.jar",
+    "sha256": "e40ea757ff12e63917b20da87d9b883cc982bb129737f5a2c85724b3d729f846",
+    "component": "org.eclipse.elk:org.eclipse.elk.graph:0.10.0"
+  },
+  {
+    "filename": "brotli4j-1.23.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/aayushatharva/brotli4j/brotli4j/1.23.0/brotli4j-1.23.0-sources.jar",
+    "sha256": "3da6a63af5d5bf06ef24576cc5728b60892d8b551f2490eb1f219a441b3655a0",
+    "component": "com.aayushatharva.brotli4j:brotli4j:1.23.0"
+  },
+  {
+    "filename": "guava-33.6.0-jre-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre-sources.jar",
+    "sha256": "eff31867dd63a92d63ca856127a424a6836418d8bfa044162cac20430abd3500",
+    "component": "com.google.guava:guava:33.6.0-jre"
+  },
+  {
+    "filename": "service-1.23.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/aayushatharva/brotli4j/service/1.23.0/service-1.23.0-sources.jar",
+    "sha256": "096da8d29f679e65b5d732089a71d7af758f55e4aec2a4735605702f0b85e9f9",
+    "component": "com.aayushatharva.brotli4j:service:1.23.0"
+  },
+  {
+    "filename": "failureaccess-1.0.3-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3-sources.jar",
+    "sha256": "6fef4dfd2eb9f961655f2a3c4ea87c023618d9fcbfb6b104c17862e5afe66b97",
+    "component": "com.google.guava:failureaccess:1.0.3"
+  },
+  {
+    "filename": "error_prone_annotations-2.47.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.47.0/error_prone_annotations-2.47.0-sources.jar",
+    "sha256": "a253b9fee9e23bce516f5edc45849fb7d13f8dac04b961a95bac6f0c71fdd066",
+    "component": "com.google.errorprone:error_prone_annotations:2.47.0"
+  },
+  {
+    "filename": "j2objc-annotations-3.1-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1-sources.jar",
+    "sha256": "295938307f4016b3f128f7347101b236ada1394808104519c9e93cd61b64602b",
+    "component": "com.google.j2objc:j2objc-annotations:3.1"
+  },
+  {
+    "filename": "org.eclipse.emf.common-2.12.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/emf/org.eclipse.emf.common/2.12.0/org.eclipse.emf.common-2.12.0-sources.jar",
+    "sha256": "2d968908c34fe300b50d62c4eaf4738ea4df5d590c7f229856087142a73826f6",
+    "component": "org.eclipse.emf:org.eclipse.emf.common:2.12.0"
+  },
+  {
+    "filename": "org.eclipse.emf.ecore-2.12.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/emf/org.eclipse.emf.ecore/2.12.0/org.eclipse.emf.ecore-2.12.0-sources.jar",
+    "sha256": "1265157a97fb6df1ddad7dd582836059b43a5a9fadd2b5d17ae3335b090455d3",
+    "component": "org.eclipse.emf:org.eclipse.emf.ecore:2.12.0"
+  },
+  {
+    "filename": "org.eclipse.emf.ecore.xmi-2.12.0-sources.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/emf/org.eclipse.emf.ecore.xmi/2.12.0/org.eclipse.emf.ecore.xmi-2.12.0-sources.jar",
+    "sha256": "b74761434cb0787086068a35edf6e9316ef6017f899078f9488f9db0e7945a8b",
+    "component": "org.eclipse.emf:org.eclipse.emf.ecore.xmi:2.12.0"
+  }
+]

@@ -1,0 +1,10 @@
+<idea-plugin>
+  <id>crossnote.mermaid.integration.tests</id>
+  <name>Markdown Interact Integration Tests</name>
+  <vendor>Local Tests</vendor>
+  <depends>com.github.crossnotepreview</depends>
+  <depends>org.intellij.plugins.markdown</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="com.github.crossnotepreview.tests.MermaidIdeaIntegration"/>
+  </extensions>
+</idea-plugin>

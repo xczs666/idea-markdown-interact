@@ -1,0 +1,93 @@
+// Launch the full configured IDE. The Gradle plugin's runIde task rejects the
+// project's 223 baseline before startup; keep its complete launch configuration
+// and use the baseline's bundled JBR and JCEF.
+allprojects {
+  afterEvaluate {
+    def ide = tasks.named('runIde').get()
+    def ideHome = ide.classpath.files.find { it.name == 'util.jar' }.parentFile.parentFile
+    def output = new File(rootProject.buildDir, 'mermaid-idea-integration')
+    def sandbox = tasks.named('prepareSandbox').get()
+    def sandboxPlugins = sandbox.sandboxPluginsDirectory.get().asFile
+    def compileTest = tasks.register('compileMermaidIdeaIntegration', JavaCompile) {
+      dependsOn tasks.named('prepareSandbox')
+      source new File(rootProject.projectDir, 'tests/idea/MermaidIdeaIntegration.java')
+      classpath = files(ide.classpath,
+          fileTree(new File(ideHome, 'plugins/markdown/lib')) { include '*.jar' },
+          fileTree(new File(sandbox.pluginDirectory.get().asFile, 'lib')) { include '*.jar' })
+      destinationDirectory.set(new File(output, 'classes'))
+      options.release.set(17)
+      options.encoding = 'UTF-8'
+      javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+    }
+    def testJar = tasks.register('packageMermaidIdeaIntegration', Jar) {
+      dependsOn compileTest
+      archiveFileName.set('tests.jar')
+      destinationDirectory.set(output)
+      from compileTest.flatMap { it.destinationDirectory }
+      from(new File(rootProject.projectDir, 'tests/idea/plugin.xml')) { into 'META-INF' }
+    }
+    def launch = tasks.register('mermaidIdeaIntegrationCommand', JavaExec) {
+      // Supplies the full IDE command, not a standalone JCEF application.
+      enabled = false
+      executable = new File(ideHome, 'jbr/Contents/Home/bin/java').absolutePath
+      classpath = ide.classpath
+      mainClass = ide.mainClass
+      jvmArgs = ide.jvmArgs
+      jvmArgumentProviders.addAll(ide.jvmArgumentProviders)
+      systemProperties = ide.systemProperties
+      environment = ide.environment
+      systemProperty 'crossnote.integration.directory', output.absolutePath
+      systemProperty 'idea.initially.ask.config', 'false'
+      systemProperty 'jb.consents.confirmation.enabled', 'false'
+      systemProperty 'idea.trust.all.projects', 'true'
+      args output.absolutePath
+    }
+    tasks.register('runMermaidIdeaIntegration') {
+      dependsOn testJar
+      doLast {
+        output.mkdirs()
+        delete new File(output, 'finished'), new File(output, 'result.jsonl')
+        def fixtures = new groovy.json.JsonSlurper().parse(new File(rootProject.projectDir, 'tests/fixtures/mermaid-text.json'))
+        new File(output, 'all.md').setText('# Integration All\n' + fixtures.values().collect { '\n```mermaid\n' + it + '\n```\n' }.join('\n'), 'UTF-8')
+        def padding = (1..30).collect { 'Integration paragraph ' + it + '.\n\n' }.join('')
+        new File(output, 'edit.md').setText('# Integration Edit\n\n' + padding + '```mermaid\nflowchart LR\n A --> B[审批]\n C --> A\n```\n\n' + padding, 'UTF-8')
+        copy { from testJar.flatMap { it.archiveFile }; into new File(sandboxPlugins, 'markdown-interact-integration-tests/lib') }
+        def configured = launch.get()
+        def command = [configured.executable] + configured.allJvmArgs +
+            ['-classpath', configured.classpath.asPath, configured.mainClass.get()] + configured.args +
+            configured.argumentProviders.collectMany { it.asArguments() }
+        if (System.getProperty('os.name').toLowerCase().contains('mac')) {
+          // Launch Services must own the full IDE's foreground identity for
+          // keyboard-focus assertions. A background JavaExec has no focus owner.
+          // The cached baseline's native launcher is not used or re-signed.
+          def app = new File(output, 'Markdown Interact Integration.app')
+          def contents = new File(app, 'Contents')
+          def executable = new File(contents, 'MacOS/integration')
+          executable.parentFile.mkdirs()
+          new File(contents, 'Info.plist').setText('''<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.jetbrains.jbr.java</string>
+<key>CFBundleName</key><string>Markdown Interact Integration</string>
+<key>CFBundleExecutable</key><string>integration</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>
+''', 'UTF-8')
+          def quote = { value -> "'" + value.toString().replace("'", "'\\''") + "'" }
+          executable.setText('#!/bin/sh\nexec ' + command.collect(quote).join(' ') + ' > ' + quote(new File(output, 'launch.log')) + ' 2>&1\n', 'UTF-8')
+          executable.setExecutable(true)
+          command = ['/usr/bin/open', '-n', '-W', app.absolutePath, '--env', 'PATH=' + configured.environment.PATH]
+        }
+        providers.exec {
+          commandLine command
+          environment configured.environment
+        }.result.get().assertNormalExitValue()
+        def result = new File(output, 'result.jsonl')
+        if (!result.exists() || !result.getText('UTF-8').contains('All IDEA integration checks passed') || result.getText('UTF-8').contains('"kind":"FAIL"')) {
+          throw new GradleException('IDEA integration failed. Inspect ' + result)
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,858 @@
+[
+  {
+    "name": "flowchart-1",
+    "family": "flowchart",
+    "code": "flowchart LR\nsubgraph S[Group]\nA[Node]\nB[Other]\nend\nA -->|Link| B",
+    "label": "Group"
+  },
+  {
+    "name": "flowchart-2",
+    "family": "flowchart",
+    "code": "flowchart LR\nsubgraph S[Group]\nA[Node]\nB[Other]\nend\nA -->|Link| B",
+    "label": "Node"
+  },
+  {
+    "name": "flowchart-3",
+    "family": "flowchart",
+    "code": "flowchart LR\nsubgraph S[Group]\nA[Node]\nB[Other]\nend\nA -->|Link| B",
+    "label": "Link"
+  },
+  {
+    "name": "swimlane-4",
+    "family": "swimlane",
+    "code": "swimlane-beta LR\nsubgraph S[Lane]\nA[Node]\nB[Other]\nend\nA -->|Link| B",
+    "label": "Lane"
+  },
+  {
+    "name": "swimlane-5",
+    "family": "swimlane",
+    "code": "swimlane-beta LR\nsubgraph S[Lane]\nA[Node]\nB[Other]\nend\nA -->|Link| B",
+    "label": "Node"
+  },
+  {
+    "name": "swimlane-6",
+    "family": "swimlane",
+    "code": "swimlane-beta LR\nsubgraph S[Lane]\nA[Node]\nB[Other]\nend\nA -->|Link| B",
+    "label": "Link"
+  },
+  {
+    "name": "sequence-7",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A as Person\nparticipant B\nA->>B: Message\nNote over A,B: Annotation\nalt Condition\nA->>B: First\nelse Alternative\nB->>A: Second\nend",
+    "label": "Person"
+  },
+  {
+    "name": "sequence-8",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A as Person\nparticipant B\nA->>B: Message\nNote over A,B: Annotation\nalt Condition\nA->>B: First\nelse Alternative\nB->>A: Second\nend",
+    "label": "Message"
+  },
+  {
+    "name": "sequence-9",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A as Person\nparticipant B\nA->>B: Message\nNote over A,B: Annotation\nalt Condition\nA->>B: First\nelse Alternative\nB->>A: Second\nend",
+    "label": "Annotation"
+  },
+  {
+    "name": "sequence-10",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A as Person\nparticipant B\nA->>B: Message\nNote over A,B: Annotation\nalt Condition\nA->>B: First\nelse Alternative\nB->>A: Second\nend",
+    "label": "[Condition]"
+  },
+  {
+    "name": "sequence-11",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A as Person\nparticipant B\nA->>B: Message\nNote over A,B: Annotation\nalt Condition\nA->>B: First\nelse Alternative\nB->>A: Second\nend",
+    "label": "[Alternative]"
+  },
+  {
+    "name": "sequence-12",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A\nparticipant B\nopt Condition\nA->>B: Message\nend",
+    "label": "[Condition]"
+  },
+  {
+    "name": "sequence-13",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A\nparticipant B\nloop Condition\nA->>B: Message\nend",
+    "label": "[Condition]"
+  },
+  {
+    "name": "sequence-14",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A\nparticipant B\npar Condition\nA->>B: Message\nend",
+    "label": "[Condition]"
+  },
+  {
+    "name": "sequence-15",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A\nparticipant B\ncritical Condition\nA->>B: Message\nend",
+    "label": "[Condition]"
+  },
+  {
+    "name": "sequence-16",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant A\nparticipant B\nbreak Condition\nA->>B: Message\nend",
+    "label": "[Condition]"
+  },
+  {
+    "name": "class-17",
+    "family": "class",
+    "code": "classDiagram\nclass A[\"Name\"]\nA : +String field\nA : +method()\nA --> B : Relation\nnote for A \"Annotation\"",
+    "label": "Name"
+  },
+  {
+    "name": "class-18",
+    "family": "class",
+    "code": "classDiagram\nclass A[\"Name\"]\nA : +String field\nA : +method()\nA --> B : Relation\nnote for A \"Annotation\"",
+    "label": "+String field"
+  },
+  {
+    "name": "class-19",
+    "family": "class",
+    "code": "classDiagram\nclass A[\"Name\"]\nA : +String field\nA : +method()\nA --> B : Relation\nnote for A \"Annotation\"",
+    "label": "+method()"
+  },
+  {
+    "name": "class-20",
+    "family": "class",
+    "code": "classDiagram\nclass A[\"Name\"]\nA : +String field\nA : +method()\nA --> B : Relation\nnote for A \"Annotation\"",
+    "label": "Relation"
+  },
+  {
+    "name": "class-21",
+    "family": "class",
+    "code": "classDiagram\nclass A[\"Name\"]\nA : +String field\nA : +method()\nA --> B : Relation\nnote for A \"Annotation\"",
+    "label": "Annotation"
+  },
+  {
+    "name": "state-22",
+    "family": "state",
+    "code": "stateDiagram-v2\nstate \"Name\" as A\nstate \"Composite\" as S {\nA --> B : Transition\n}\nnote right of B: Annotation",
+    "label": "Name"
+  },
+  {
+    "name": "state-23",
+    "family": "state",
+    "code": "stateDiagram-v2\nstate \"Name\" as A\nstate \"Composite\" as S {\nA --> B : Transition\n}\nnote right of B: Annotation",
+    "label": "Composite"
+  },
+  {
+    "name": "state-24",
+    "family": "state",
+    "code": "stateDiagram-v2\nstate \"Name\" as A\nstate \"Composite\" as S {\nA --> B : Transition\n}\nnote right of B: Annotation",
+    "label": "Transition"
+  },
+  {
+    "name": "state-25",
+    "family": "state",
+    "code": "stateDiagram-v2\nstate \"Name\" as A\nstate \"Composite\" as S {\nA --> B : Transition\n}\nnote right of B: Annotation",
+    "label": "Annotation"
+  },
+  {
+    "name": "er-26",
+    "family": "er",
+    "code": "erDiagram\nA[Name] {\n string field \"Annotation\"\n}\nA ||--o{ B : Relation",
+    "label": "Name"
+  },
+  {
+    "name": "er-27",
+    "family": "er",
+    "code": "erDiagram\nA[Name] {\n string field \"Annotation\"\n}\nA ||--o{ B : Relation",
+    "label": "Relation"
+  },
+  {
+    "name": "er-28",
+    "family": "er",
+    "code": "erDiagram\nA[Name] {\n string field \"Annotation\"\n}\nA ||--o{ B : Relation",
+    "label": "field"
+  },
+  {
+    "name": "er-29",
+    "family": "er",
+    "code": "erDiagram\nA[Name] {\n string field \"Annotation\"\n}\nA ||--o{ B : Relation",
+    "label": "Annotation"
+  },
+  {
+    "name": "gantt-30",
+    "family": "gantt",
+    "code": "gantt\ntitle Heading\ndateFormat YYYY-MM-DD\nsection Group\nTask :a,2026-11-01,3d",
+    "label": "Heading"
+  },
+  {
+    "name": "gantt-31",
+    "family": "gantt",
+    "code": "gantt\ntitle Heading\ndateFormat YYYY-MM-DD\nsection Group\nTask :a,2026-11-01,3d",
+    "label": "Group"
+  },
+  {
+    "name": "gantt-32",
+    "family": "gantt",
+    "code": "gantt\ntitle Heading\ndateFormat YYYY-MM-DD\nsection Group\nTask :a,2026-11-01,3d",
+    "label": "Task"
+  },
+  {
+    "name": "gitGraph-33",
+    "family": "gitGraph",
+    "code": "gitGraph\ncommit id: \"First\" tag: \"Label\"\nbranch Feature\ncommit id: \"Second\"\ncheckout main\nmerge Feature",
+    "label": "First"
+  },
+  {
+    "name": "gitGraph-34",
+    "family": "gitGraph",
+    "code": "gitGraph\ncommit id: \"First\" tag: \"Label\"\nbranch Feature\ncommit id: \"Second\"\ncheckout main\nmerge Feature",
+    "label": "Label"
+  },
+  {
+    "name": "gitGraph-35",
+    "family": "gitGraph",
+    "code": "gitGraph\ncommit id: \"First\" tag: \"Label\"\nbranch Feature\ncommit id: \"Second\"\ncheckout main\nmerge Feature",
+    "label": "Feature"
+  },
+  {
+    "name": "pie-36",
+    "family": "pie",
+    "code": "pie\ntitle Heading\n\"Category\":3\n\"Other\":2",
+    "label": "Heading"
+  },
+  {
+    "name": "pie-37",
+    "family": "pie",
+    "code": "pie\ntitle Heading\n\"Category\":3\n\"Other\":2",
+    "label": "Category"
+  },
+  {
+    "name": "mindmap-38",
+    "family": "mindmap",
+    "code": "mindmap\nroot((Root))\n a[Child]\n  b[Leaf]",
+    "label": "Root"
+  },
+  {
+    "name": "mindmap-39",
+    "family": "mindmap",
+    "code": "mindmap\nroot((Root))\n a[Child]\n  b[Leaf]",
+    "label": "Child"
+  },
+  {
+    "name": "mindmap-40",
+    "family": "mindmap",
+    "code": "mindmap\nroot((Root))\n a[Child]\n  b[Leaf]",
+    "label": "Leaf"
+  },
+  {
+    "name": "kanban-41",
+    "family": "kanban",
+    "code": "kanban\ncolumn[Column]\n card[Card]",
+    "label": "Column"
+  },
+  {
+    "name": "kanban-42",
+    "family": "kanban",
+    "code": "kanban\ncolumn[Column]\n card[Card]",
+    "label": "Card"
+  },
+  {
+    "name": "timeline-43",
+    "family": "timeline",
+    "code": "timeline\ntitle Heading\nsection Group\nPeriod : Event",
+    "label": "Heading"
+  },
+  {
+    "name": "timeline-44",
+    "family": "timeline",
+    "code": "timeline\ntitle Heading\nsection Group\nPeriod : Event",
+    "label": "Group"
+  },
+  {
+    "name": "timeline-45",
+    "family": "timeline",
+    "code": "timeline\ntitle Heading\nsection Group\nPeriod : Event",
+    "label": "Period"
+  },
+  {
+    "name": "timeline-46",
+    "family": "timeline",
+    "code": "timeline\ntitle Heading\nsection Group\nPeriod : Event",
+    "label": "Event"
+  },
+  {
+    "name": "journey-47",
+    "family": "journey",
+    "code": "journey\ntitle Heading\nsection Group\nTask:5:Person",
+    "label": "Heading"
+  },
+  {
+    "name": "journey-48",
+    "family": "journey",
+    "code": "journey\ntitle Heading\nsection Group\nTask:5:Person",
+    "label": "Group"
+  },
+  {
+    "name": "journey-49",
+    "family": "journey",
+    "code": "journey\ntitle Heading\nsection Group\nTask:5:Person",
+    "label": "Task"
+  },
+  {
+    "name": "journey-50",
+    "family": "journey",
+    "code": "journey\ntitle Heading\nsection Group\nTask:5:Person",
+    "label": "Person"
+  },
+  {
+    "name": "quadrantChart-51",
+    "family": "quadrantChart",
+    "code": "quadrantChart\ntitle Heading\nx-axis Left --> Right\ny-axis Bottom --> Top\nquadrant-1 Region\nPoint: [0.2,0.3]",
+    "label": "Heading"
+  },
+  {
+    "name": "quadrantChart-52",
+    "family": "quadrantChart",
+    "code": "quadrantChart\ntitle Heading\nx-axis Left --> Right\ny-axis Bottom --> Top\nquadrant-1 Region\nPoint: [0.2,0.3]",
+    "label": "Left"
+  },
+  {
+    "name": "quadrantChart-53",
+    "family": "quadrantChart",
+    "code": "quadrantChart\ntitle Heading\nx-axis Left --> Right\ny-axis Bottom --> Top\nquadrant-1 Region\nPoint: [0.2,0.3]",
+    "label": "Right"
+  },
+  {
+    "name": "quadrantChart-54",
+    "family": "quadrantChart",
+    "code": "quadrantChart\ntitle Heading\nx-axis Left --> Right\ny-axis Bottom --> Top\nquadrant-1 Region\nPoint: [0.2,0.3]",
+    "label": "Bottom"
+  },
+  {
+    "name": "quadrantChart-55",
+    "family": "quadrantChart",
+    "code": "quadrantChart\ntitle Heading\nx-axis Left --> Right\ny-axis Bottom --> Top\nquadrant-1 Region\nPoint: [0.2,0.3]",
+    "label": "Top"
+  },
+  {
+    "name": "quadrantChart-56",
+    "family": "quadrantChart",
+    "code": "quadrantChart\ntitle Heading\nx-axis Left --> Right\ny-axis Bottom --> Top\nquadrant-1 Region\nPoint: [0.2,0.3]",
+    "label": "Region"
+  },
+  {
+    "name": "quadrantChart-57",
+    "family": "quadrantChart",
+    "code": "quadrantChart\ntitle Heading\nx-axis Left --> Right\ny-axis Bottom --> Top\nquadrant-1 Region\nPoint: [0.2,0.3]",
+    "label": "Point"
+  },
+  {
+    "name": "xychart-58",
+    "family": "xychart",
+    "code": "xychart\ntitle \"Heading\"\nx-axis \"Axis\" [Category, Other]\ny-axis \"Amount\" 0 --> 10\nbar [3,5]",
+    "label": "Heading"
+  },
+  {
+    "name": "xychart-59",
+    "family": "xychart",
+    "code": "xychart\ntitle \"Heading\"\nx-axis \"Axis\" [Category, Other]\ny-axis \"Amount\" 0 --> 10\nbar [3,5]",
+    "label": "Axis"
+  },
+  {
+    "name": "xychart-60",
+    "family": "xychart",
+    "code": "xychart\ntitle \"Heading\"\nx-axis \"Axis\" [Category, Other]\ny-axis \"Amount\" 0 --> 10\nbar [3,5]",
+    "label": "Category"
+  },
+  {
+    "name": "xychart-61",
+    "family": "xychart",
+    "code": "xychart\ntitle \"Heading\"\nx-axis \"Axis\" [Category, Other]\ny-axis \"Amount\" 0 --> 10\nbar [3,5]",
+    "label": "Amount"
+  },
+  {
+    "name": "requirement-62",
+    "family": "requirement",
+    "code": "requirementDiagram\nrequirement R {\nid: ReqCode\ntext: Description\nrisk: high\nverifymethod: test\n}\nelement E {\ntype: Service\ndocref: Document\n}\nE - satisfies -> R",
+    "label": "Description"
+  },
+  {
+    "name": "requirement-63",
+    "family": "requirement",
+    "code": "requirementDiagram\nrequirement R {\nid: ReqCode\ntext: Description\nrisk: high\nverifymethod: test\n}\nelement E {\ntype: Service\ndocref: Document\n}\nE - satisfies -> R",
+    "label": "ReqCode"
+  },
+  {
+    "name": "requirement-64",
+    "family": "requirement",
+    "code": "requirementDiagram\nrequirement R {\nid: ReqCode\ntext: Description\nrisk: high\nverifymethod: test\n}\nelement E {\ntype: Service\ndocref: Document\n}\nE - satisfies -> R",
+    "label": "Service"
+  },
+  {
+    "name": "requirement-65",
+    "family": "requirement",
+    "code": "requirementDiagram\nrequirement R {\nid: ReqCode\ntext: Description\nrisk: high\nverifymethod: test\n}\nelement E {\ntype: Service\ndocref: Document\n}\nE - satisfies -> R",
+    "label": "Document"
+  },
+  {
+    "name": "sankey-66",
+    "family": "sankey",
+    "code": "sankey-beta\nA,Node,3\nNode,C,2",
+    "label": "Node"
+  },
+  {
+    "name": "architecture-67",
+    "family": "architecture",
+    "code": "architecture-beta\ngroup g(cloud)[Group]\nservice a(server)[Service] in g\nservice b(database)[Other] in g\na:R -- L:b",
+    "label": "Group"
+  },
+  {
+    "name": "architecture-68",
+    "family": "architecture",
+    "code": "architecture-beta\ngroup g(cloud)[Group]\nservice a(server)[Service] in g\nservice b(database)[Other] in g\na:R -- L:b",
+    "label": "Service"
+  },
+  {
+    "name": "c4-69",
+    "family": "c4",
+    "code": "C4Context\nPerson(a, \"Name\", \"Description\")\nSystem(b,\"Other\")\nRel(a,b,\"Relation\")",
+    "label": "Name"
+  },
+  {
+    "name": "c4-70",
+    "family": "c4",
+    "code": "C4Context\nPerson(a, \"Name\", \"Description\")\nSystem(b,\"Other\")\nRel(a,b,\"Relation\")",
+    "label": "Description"
+  },
+  {
+    "name": "c4-71",
+    "family": "c4",
+    "code": "C4Context\nPerson(a, \"Name\", \"Description\")\nSystem(b,\"Other\")\nRel(a,b,\"Relation\")",
+    "label": "Relation"
+  },
+  {
+    "name": "c4-72",
+    "family": "c4",
+    "code": "C4Container\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Name"
+  },
+  {
+    "name": "c4-73",
+    "family": "c4",
+    "code": "C4Container\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Description"
+  },
+  {
+    "name": "c4-74",
+    "family": "c4",
+    "code": "C4Container\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Relation"
+  },
+  {
+    "name": "c4-75",
+    "family": "c4",
+    "code": "C4Container\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "[Container: Technology]"
+  },
+  {
+    "name": "c4-76",
+    "family": "c4",
+    "code": "C4Component\nComponent(a,\"Name\",\"Technology\",\"Description\")\nComponent(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Name"
+  },
+  {
+    "name": "c4-77",
+    "family": "c4",
+    "code": "C4Component\nComponent(a,\"Name\",\"Technology\",\"Description\")\nComponent(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Description"
+  },
+  {
+    "name": "c4-78",
+    "family": "c4",
+    "code": "C4Component\nComponent(a,\"Name\",\"Technology\",\"Description\")\nComponent(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Relation"
+  },
+  {
+    "name": "c4-79",
+    "family": "c4",
+    "code": "C4Component\nComponent(a,\"Name\",\"Technology\",\"Description\")\nComponent(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "[Component: Technology]"
+  },
+  {
+    "name": "c4-80",
+    "family": "c4",
+    "code": "C4Dynamic\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Name"
+  },
+  {
+    "name": "c4-81",
+    "family": "c4",
+    "code": "C4Dynamic\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "Description"
+  },
+  {
+    "name": "c4-82",
+    "family": "c4",
+    "code": "C4Dynamic\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "1: Relation"
+  },
+  {
+    "name": "c4-83",
+    "family": "c4",
+    "code": "C4Dynamic\nContainer(a,\"Name\",\"Technology\",\"Description\")\nContainer(b,\"Other\",\"Tech\")\nRel(a,b,\"Relation\")",
+    "label": "[Container: Technology]"
+  },
+  {
+    "name": "c4-84",
+    "family": "c4",
+    "code": "C4Deployment\nDeployment_Node(a,\"Boundary\",\"Technology\",\"Description\") {\nContainer(b,\"Name\",\"Tech\")\n}",
+    "label": "Boundary"
+  },
+  {
+    "name": "c4-85",
+    "family": "c4",
+    "code": "C4Deployment\nDeployment_Node(a,\"Boundary\",\"Technology\",\"Description\") {\nContainer(b,\"Name\",\"Tech\")\n}",
+    "label": "Description"
+  },
+  {
+    "name": "c4-86",
+    "family": "c4",
+    "code": "C4Deployment\nDeployment_Node(a,\"Boundary\",\"Technology\",\"Description\") {\nContainer(b,\"Name\",\"Tech\")\n}",
+    "label": "[Technology]"
+  },
+  {
+    "name": "c4-87",
+    "family": "c4",
+    "code": "C4Deployment\nDeployment_Node(a,\"Boundary\",\"Technology\",\"Description\") {\nContainer(b,\"Name\",\"Tech\")\n}",
+    "label": "Name"
+  },
+  {
+    "name": "block-88",
+    "family": "block",
+    "code": "block\ncolumns 2\na[\"Node\"] b[\"Other\"]\na-- \"Link\" -->b",
+    "label": "Node"
+  },
+  {
+    "name": "block-89",
+    "family": "block",
+    "code": "block\ncolumns 2\na[\"Node\"] b[\"Other\"]\na-- \"Link\" -->b",
+    "label": "Link"
+  },
+  {
+    "name": "agentflow-90",
+    "family": "agentflow",
+    "code": "agentflow-beta TB\nflow f[\"Container\"]\na[\"Node\"]@{ shape: task }\nb[\"Other\"]@{ shape: tool }\na -->|Link| b\nend",
+    "label": "Container"
+  },
+  {
+    "name": "agentflow-91",
+    "family": "agentflow",
+    "code": "agentflow-beta TB\nflow f[\"Container\"]\na[\"Node\"]@{ shape: task }\nb[\"Other\"]@{ shape: tool }\na -->|Link| b\nend",
+    "label": "Node"
+  },
+  {
+    "name": "agentflow-92",
+    "family": "agentflow",
+    "code": "agentflow-beta TB\nflow f[\"Container\"]\na[\"Node\"]@{ shape: task }\nb[\"Other\"]@{ shape: tool }\na -->|Link| b\nend",
+    "label": "Link"
+  },
+  {
+    "name": "railroad-93",
+    "family": "railroad",
+    "code": "railroad-beta\ntitle \"Heading\"\nRule = sequence(terminal(\"Word\"), nonterminal(\"Other\"));\nOther = terminal(\"Else\");",
+    "label": "Heading",
+    "notRendered": "The pinned official railroad renderer does not display titles."
+  },
+  {
+    "name": "railroad-94",
+    "family": "railroad",
+    "code": "railroad-beta\ntitle \"Heading\"\nRule = sequence(terminal(\"Word\"), nonterminal(\"Other\"));\nOther = terminal(\"Else\");",
+    "label": "Word"
+  },
+  {
+    "name": "railroad-95",
+    "family": "railroad",
+    "code": "railroad-beta\ntitle \"Heading\"\nRule = sequence(terminal(\"Word\"), nonterminal(\"Other\"));\nOther = terminal(\"Else\");",
+    "label": "Rule"
+  },
+  {
+    "name": "railroad-96",
+    "family": "railroad",
+    "code": "railroad-beta\ntitle \"Heading\"\nRule = sequence(terminal(\"Word\"), nonterminal(\"Other\"));\nOther = terminal(\"Else\");",
+    "label": "Other"
+  },
+  {
+    "name": "railroad-97",
+    "family": "railroad",
+    "code": "railroad-ebnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Heading",
+    "notRendered": "The pinned official railroad renderer does not display titles."
+  },
+  {
+    "name": "railroad-98",
+    "family": "railroad",
+    "code": "railroad-ebnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Word"
+  },
+  {
+    "name": "railroad-99",
+    "family": "railroad",
+    "code": "railroad-ebnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Rule"
+  },
+  {
+    "name": "railroad-100",
+    "family": "railroad",
+    "code": "railroad-ebnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Other"
+  },
+  {
+    "name": "railroad-101",
+    "family": "railroad",
+    "code": "railroad-abnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Heading",
+    "notRendered": "The pinned official railroad renderer does not display titles."
+  },
+  {
+    "name": "railroad-102",
+    "family": "railroad",
+    "code": "railroad-abnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Word"
+  },
+  {
+    "name": "railroad-103",
+    "family": "railroad",
+    "code": "railroad-abnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Rule"
+  },
+  {
+    "name": "railroad-104",
+    "family": "railroad",
+    "code": "railroad-abnf-beta\ntitle \"Heading\"\nRule = \"Word\" Other ;\nOther = \"Else\" ;",
+    "label": "Other"
+  },
+  {
+    "name": "railroad-105",
+    "family": "railroad",
+    "code": "railroad-peg-beta\ntitle \"Heading\"\nRule <- \"Word\" Other ;\nOther <- \"Else\" ;",
+    "label": "Heading",
+    "notRendered": "The pinned official railroad renderer does not display titles."
+  },
+  {
+    "name": "railroad-106",
+    "family": "railroad",
+    "code": "railroad-peg-beta\ntitle \"Heading\"\nRule <- \"Word\" Other ;\nOther <- \"Else\" ;",
+    "label": "Word"
+  },
+  {
+    "name": "railroad-107",
+    "family": "railroad",
+    "code": "railroad-peg-beta\ntitle \"Heading\"\nRule <- \"Word\" Other ;\nOther <- \"Else\" ;",
+    "label": "Rule"
+  },
+  {
+    "name": "railroad-108",
+    "family": "railroad",
+    "code": "railroad-peg-beta\ntitle \"Heading\"\nRule <- \"Word\" Other ;\nOther <- \"Else\" ;",
+    "label": "Other"
+  },
+  {
+    "name": "treeView-109",
+    "family": "treeView",
+    "code": "treeView-beta\n    Folder/\n        File.ts ## Description",
+    "label": "Folder"
+  },
+  {
+    "name": "treeView-110",
+    "family": "treeView",
+    "code": "treeView-beta\n    Folder/\n        File.ts ## Description",
+    "label": "File.ts"
+  },
+  {
+    "name": "treeView-111",
+    "family": "treeView",
+    "code": "treeView-beta\n    Folder/\n        File.ts ## Description",
+    "label": "Description"
+  },
+  {
+    "name": "cynefin-112",
+    "family": "cynefin",
+    "code": "cynefin-beta\ntitle Heading\ncomplex\n \"Item\"\nclear\ncomplex --> clear : \"Transition\"",
+    "label": "Heading"
+  },
+  {
+    "name": "cynefin-113",
+    "family": "cynefin",
+    "code": "cynefin-beta\ntitle Heading\ncomplex\n \"Item\"\nclear\ncomplex --> clear : \"Transition\"",
+    "label": "Item"
+  },
+  {
+    "name": "cynefin-114",
+    "family": "cynefin",
+    "code": "cynefin-beta\ntitle Heading\ncomplex\n \"Item\"\nclear\ncomplex --> clear : \"Transition\"",
+    "label": "Transition"
+  },
+  {
+    "name": "wardley-115",
+    "family": "wardley",
+    "code": "wardley-beta\ntitle Heading\nanchor Customer [0.9,0.9]\ncomponent Component [0.5,0.4]\nCustomer -> Component\nevolve Component 0.8\nnote \"Annotation\" [0.3,0.3]",
+    "label": "Heading"
+  },
+  {
+    "name": "wardley-116",
+    "family": "wardley",
+    "code": "wardley-beta\ntitle Heading\nanchor Customer [0.9,0.9]\ncomponent Component [0.5,0.4]\nCustomer -> Component\nevolve Component 0.8\nnote \"Annotation\" [0.3,0.3]",
+    "label": "Customer"
+  },
+  {
+    "name": "wardley-117",
+    "family": "wardley",
+    "code": "wardley-beta\ntitle Heading\nanchor Customer [0.9,0.9]\ncomponent Component [0.5,0.4]\nCustomer -> Component\nevolve Component 0.8\nnote \"Annotation\" [0.3,0.3]",
+    "label": "Component"
+  },
+  {
+    "name": "wardley-118",
+    "family": "wardley",
+    "code": "wardley-beta\ntitle Heading\nanchor Customer [0.9,0.9]\ncomponent Component [0.5,0.4]\nCustomer -> Component\nevolve Component 0.8\nnote \"Annotation\" [0.3,0.3]",
+    "label": "Annotation"
+  },
+  {
+    "name": "eventmodeling-119",
+    "family": "eventmodeling",
+    "code": "eventmodeling\ntf 01 ui Person\ntf 02 cmd Command { description: string }\ntf 03 evt Event { detail: string }",
+    "label": "Person"
+  },
+  {
+    "name": "eventmodeling-120",
+    "family": "eventmodeling",
+    "code": "eventmodeling\ntf 01 ui Person\ntf 02 cmd Command { description: string }\ntf 03 evt Event { detail: string }",
+    "label": "Command"
+  },
+  {
+    "name": "eventmodeling-121",
+    "family": "eventmodeling",
+    "code": "eventmodeling\ntf 01 ui Person\ntf 02 cmd Command { description: string }\ntf 03 evt Event { detail: string }",
+    "label": "Event"
+  },
+  {
+    "name": "eventmodeling-122",
+    "family": "eventmodeling",
+    "code": "eventmodeling\ntf 01 ui Person\ntf 02 cmd Command { description: string }\ntf 03 evt Event { detail: string }",
+    "label": "description: string"
+  },
+  {
+    "name": "eventmodeling-123",
+    "family": "eventmodeling",
+    "code": "eventmodeling\ntf 01 ui Person\ntf 02 cmd Command { description: string }\ntf 03 evt Event { detail: string }",
+    "label": "detail: string"
+  },
+  {
+    "name": "usecase-124",
+    "family": "usecase",
+    "code": "usecase-beta\nactor A(\"Person\")\nsystemBoundary \"Boundary\"\nB(\"Action\")\nend\nA --> B\nnote for B \"Annotation\"",
+    "label": "Person"
+  },
+  {
+    "name": "usecase-125",
+    "family": "usecase",
+    "code": "usecase-beta\nactor A(\"Person\")\nsystemBoundary \"Boundary\"\nB(\"Action\")\nend\nA --> B\nnote for B \"Annotation\"",
+    "label": "Boundary"
+  },
+  {
+    "name": "usecase-126",
+    "family": "usecase",
+    "code": "usecase-beta\nactor A(\"Person\")\nsystemBoundary \"Boundary\"\nB(\"Action\")\nend\nA --> B\nnote for B \"Annotation\"",
+    "label": "Action"
+  },
+  {
+    "name": "usecase-127",
+    "family": "usecase",
+    "code": "usecase-beta\nactor A(\"Person\")\nsystemBoundary \"Boundary\"\nB(\"Action\")\nend\nA --> B\nnote for B \"Annotation\"",
+    "label": "Annotation"
+  },
+  {
+    "name": "venn-128",
+    "family": "venn",
+    "code": "venn-beta\nset A[\"Set\"]\n text X[\"Text\"]\nset B[\"Other\"]\nunion A,B[\"Intersection\"]",
+    "label": "Set"
+  },
+  {
+    "name": "venn-129",
+    "family": "venn",
+    "code": "venn-beta\nset A[\"Set\"]\n text X[\"Text\"]\nset B[\"Other\"]\nunion A,B[\"Intersection\"]",
+    "label": "Text"
+  },
+  {
+    "name": "venn-130",
+    "family": "venn",
+    "code": "venn-beta\nset A[\"Set\"]\n text X[\"Text\"]\nset B[\"Other\"]\nunion A,B[\"Intersection\"]",
+    "label": "Intersection"
+  },
+  {
+    "name": "ishikawa-131",
+    "family": "ishikawa",
+    "code": "ishikawa-beta\n Problem\n Cause\n  Detail",
+    "label": "Problem"
+  },
+  {
+    "name": "ishikawa-132",
+    "family": "ishikawa",
+    "code": "ishikawa-beta\n Problem\n Cause\n  Detail",
+    "label": "Cause"
+  },
+  {
+    "name": "ishikawa-133",
+    "family": "ishikawa",
+    "code": "ishikawa-beta\n Problem\n Cause\n  Detail",
+    "label": "Detail"
+  },
+  {
+    "name": "packet-134",
+    "family": "packet",
+    "code": "packet\n0-15: \"Field\"\n16-31: \"Other\"",
+    "label": "Field"
+  },
+  {
+    "name": "radar-135",
+    "family": "radar",
+    "code": "radar-beta\ntitle Heading\naxis a[\"Axis\"],b[\"Other\"],c[\"Third\"]\ncurve x[\"Series\"]{3,4,5}",
+    "label": "Heading"
+  },
+  {
+    "name": "radar-136",
+    "family": "radar",
+    "code": "radar-beta\ntitle Heading\naxis a[\"Axis\"],b[\"Other\"],c[\"Third\"]\ncurve x[\"Series\"]{3,4,5}",
+    "label": "Axis"
+  },
+  {
+    "name": "radar-137",
+    "family": "radar",
+    "code": "radar-beta\ntitle Heading\naxis a[\"Axis\"],b[\"Other\"],c[\"Third\"]\ncurve x[\"Series\"]{3,4,5}",
+    "label": "Series"
+  },
+  {
+    "name": "treemap-138",
+    "family": "treemap",
+    "code": "treemap-beta\n\"Group\"\n \"Item\":3\n \"Other\":2",
+    "label": "Group"
+  },
+  {
+    "name": "treemap-139",
+    "family": "treemap",
+    "code": "treemap-beta\n\"Group\"\n \"Item\":3\n \"Other\":2",
+    "label": "Item"
+  },
+  {
+    "name": "info-140",
+    "family": "info",
+    "code": "---\ntitle: Heading\n---\ninfo",
+    "label": "Heading"
+  },
+  {
+    "name": "flowchart-implicit",
+    "family": "flowchart",
+    "code": "flowchart LR\nAlpha --> Beta\nBeta --> Alpha",
+    "label": "Alpha"
+  },
+  {
+    "name": "sequence-implicit",
+    "family": "sequence",
+    "code": "sequenceDiagram\nparticipant Alpha\nparticipant Beta\nAlpha->>Beta: Message",
+    "label": "Alpha"
+  }
+]

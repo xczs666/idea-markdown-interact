@@ -1,0 +1,105 @@
+[
+  {
+    "name": "rich-html-multiline",
+    "code": "flowchart LR\nA[\"<b>hello</b><br/>世界\"] --> B[Other]",
+    "label": "hello",
+    "value": "您好\n世界",
+    "sourceIncludes": "<b>您好</b><br/>世界"
+  },
+  {
+    "name": "markdown-underscore",
+    "code": "flowchart LR\nA[\"`hello_world **bold**`\"] --> B[Other]",
+    "label": "hello_world",
+    "value": "你好_world bold",
+    "sourceIncludes": "**"
+  },
+  {
+    "name": "sequence-condition-chinese",
+    "code": "sequenceDiagram\nparticipant A\nparticipant B\nalt hello\nA->>B: Message\nelse other\nB->>A: Reply\nend",
+    "label": "[hello]",
+    "value": "中文条件",
+    "sourceIncludes": "alt 中文条件"
+  },
+  {
+    "name": "sankey-escaped-csv",
+    "code": "sankey-beta\nA,\"hello, \"\"world\"\"\",3\n\"hello, \"\"world\"\"\",C,2",
+    "label": "hello, \"world\"",
+    "value": "updated, \"node\"",
+    "sourceIncludes": "\"updated, \"\"node\"\"\""
+  },
+  {
+    "name": "sankey-node-colors",
+    "code": "---\nconfig:\n  sankey:\n    nodeColors:\n      hello: red\n      C: blue\n---\nsankey-beta\nA,hello,3\nhello,C,2",
+    "label": "hello",
+    "value": "renamed",
+    "sourceIncludes": "\"renamed\": red"
+  },
+  {
+    "name": "yaml-single-title",
+    "code": "---\ntitle: 'hello'\n---\nflowchart LR\nA --> B",
+    "label": "hello",
+    "value": "it's 中文",
+    "sourceIncludes": "'it''s 中文'"
+  },
+  {
+    "name": "flow-injection-literal",
+    "code": "flowchart LR\nA[hello] --> B[Other]",
+    "label": "hello",
+    "value": "new] --> C[Injected",
+    "sourceIncludes": "#93;"
+  },
+  {
+    "name": "sequence-bare-id-renames",
+    "code": "sequenceDiagram\nparticipant Alpha\nparticipant Beta\nAlpha->>Beta: Message",
+    "label": "Alpha",
+    "value": "中文别名",
+    "sourceIncludes": "participant 中文别名"
+  },
+  {
+    "name": "sankey-multiline-rejected",
+    "code": "sankey-beta\nA,hello,3\nhello,C,2",
+    "label": "hello",
+    "value": "new\nname",
+    "reject": true
+  },
+  {
+    "name": "class-type-change-rejected",
+    "code": "classDiagram\nclass A\nA : +String field",
+    "label": "field",
+    "value": "Number other",
+    "reject": true
+  },
+  {
+    "name": "info-generated-version",
+    "code": "info",
+    "label": "v12.4.0",
+    "rejectMap": true
+  },
+  {
+    "name": "packet-generated-position",
+    "code": "packet\n0-15: \"hello\"",
+    "label": "0",
+    "rejectMap": true
+  },
+  {
+    "name": "eventmodeling-text-chinese",
+    "code": "eventmodeling\ntf 01 ui A `text`{hello }",
+    "label": "hello",
+    "value": "中文文字",
+    "sourceIncludes": "中文文字"
+  },
+  {
+    "name": "eventmodeling-data-type-rejected",
+    "code": "eventmodeling\ntf 01 cmd A { description: string }",
+    "label": "description: string",
+    "value": "description: number",
+    "reject": true
+  },
+  {
+    "name": "sankey-unicode-parser-limit",
+    "code": "sankey-beta\nA,hello,3",
+    "label": "hello",
+    "value": "中文",
+    "reject": true
+  }
+]
