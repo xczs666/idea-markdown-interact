@@ -24,6 +24,9 @@ Interactive Markdown previews for IntelliJ IDEA, powered by Crossnote. PlantUML 
 engine. This selection is required to use the interactive preview.** Runtime
 paths can be changed under **Settings → Tools → Markdown Interact** if needed.
 
+See the [installation and usage guide](docs/getting-started.md) for the complete
+steps, screenshots and editing shortcuts.
+
 ![Markdown Interact preview](docs/screenshots/preview-overview.png)
 
 The screenshots use the [synthetic demo document](docs/examples/preview-demo.md).

@@ -27,10 +27,14 @@ IDEA versions), and click **Apply → OK**. Open a Markdown file in **Editor and
 Preview** or **Preview** mode. Installation does not change the selected engine
 automatically.
 
-Screenshots in `docs/screenshots` show the real renderer using
+Screenshots in `docs/screenshots` include the actual IDEA 2022.3.3 installation
+and Markdown settings pages, captured in a separate demo configuration with the
+final 0.1.8 plugin. The older IDE calls the engine selector **Preview providers**.
+The preview overview and label editor show the real renderer using
 `docs/examples/preview-demo.md`. They contain synthetic content only. The label
 editor screenshot uses the same local protocol bridge as the browser regression
-tests, without IDE chrome. Standalone browser exports remain static.
+tests, without IDE chrome. Standalone browser exports remain static. The
+[installation and usage guide](getting-started.md) provides captions and steps.
 
 ## Checks
 
