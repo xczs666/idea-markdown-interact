@@ -3,7 +3,7 @@
 ## Completed MVP
 
 - [x] Register `Markdown Interact` as an IntelliJ Markdown Preview Provider.
-- [x] Render unsaved editor content through a persistent Crossnote sidecar.
+- [x] Render unsaved editor content through a persistent Markdown Interact renderer.
 - [x] Render PlantUML code fences as inline SVG.
 - [x] Reuse Crossnote GitHub preview and code themes.
 - [x] Resolve local images and relative resources from the Markdown directory.

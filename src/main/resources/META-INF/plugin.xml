@@ -1,5 +1,5 @@
 <idea-plugin url="https://github.com/xczs666/idea-markdown-interact">
-  <id>com.github.crossnotepreview</id>
+  <id>com.github.markdowninteract</id>
   <name>Markdown Interact</name>
   <vendor url="https://github.com/xczs666">xczs666</vendor>
   <description><![CDATA[
@@ -29,39 +29,39 @@
     · <a href="https://github.com/xczs666/idea-markdown-interact/blob/main/PRIVACY.md">Privacy</a></p>
   ]]></description>
   <change-notes><![CDATA[
-    <p>0.1.8: Use public dependency download URLs and provide a universal macOS runtime,
-    plugin artwork, public documentation and third-party license/source notices.
-    Includes interactive Markdown, PlantUML and Mermaid text editing.</p>
+    <p>0.1.9: Publish under the new plugin ID com.github.markdowninteract and align
+    plugin packages, settings, actions and preview resources with Markdown Interact.
+    Earlier local builds require a fresh installation and preview-provider selection.</p>
   ]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>
   <depends>org.intellij.plugins.markdown</depends>
 
   <extensions defaultExtensionNs="org.intellij.markdown">
-    <html.panel.provider implementation="com.github.crossnotepreview.CrossnoteHtmlPanelProvider" />
+    <html.panel.provider implementation="com.github.markdowninteract.MarkdownInteractHtmlPanelProvider" />
   </extensions>
 
   <extensions defaultExtensionNs="com.intellij">
-    <applicationService serviceImplementation="com.github.crossnotepreview.CrossnoteRuntimeService" />
-    <applicationService serviceImplementation="com.github.crossnotepreview.CrossnoteSettings" />
-    <notificationGroup id="Crossnote Preview" displayType="BALLOON" isLogByDefault="true"
+    <applicationService serviceImplementation="com.github.markdowninteract.MarkdownInteractRuntimeService" />
+    <applicationService serviceImplementation="com.github.markdowninteract.MarkdownInteractSettings" />
+    <notificationGroup id="Markdown Interact" displayType="BALLOON" isLogByDefault="true"
         bundle="messages.MarkdownInteractBundle" key="notification.group.markdown.interact" />
     <applicationConfigurable
-        id="com.github.crossnotepreview.settings"
+        id="com.github.markdowninteract.settings"
         parentId="tools"
         displayName="Markdown Interact"
-        instance="com.github.crossnotepreview.CrossnoteConfigurable" />
+        instance="com.github.markdowninteract.MarkdownInteractConfigurable" />
   </extensions>
 
   <actions>
     <action
-        id="com.github.crossnotepreview.OpenInBrowser"
-        class="com.github.crossnotepreview.OpenCrossnoteInBrowserAction"
+        id="com.github.markdowninteract.OpenInBrowser"
+        class="com.github.markdowninteract.OpenMarkdownInteractInBrowserAction"
         text="使用 Markdown Interact 在浏览器中打开"
         description="使用 Markdown Interact 渲染当前 Markdown，并在默认浏览器中打开">
       <add-to-group group-id="EditorPopupMenu" anchor="last" />
     </action>
-    <action id="com.github.crossnotepreview.ExportPdf" class="com.github.crossnotepreview.ExportCrossnotePdfAction"
+    <action id="com.github.markdowninteract.ExportPdf" class="com.github.markdowninteract.ExportMarkdownInteractPdfAction"
         text="使用 Markdown Interact 导出 PDF" description="将当前 Markdown 导出为 PDF">
       <add-to-group group-id="EditorPopupMenu" anchor="last" />
     </action>

@@ -6,7 +6,7 @@
 
 The repository and Gradle project are named `idea-markdown-interact`. The plugin
 directory, JAR and installable ZIP use `markdown-interact`; the IDEA display name
-is Markdown Interact.
+is Markdown Interact. The plugin ID is `com.github.markdowninteract`.
 
 Interactive Markdown previews for IntelliJ IDEA, powered by Crossnote. PlantUML and Mermaid code fences render as inline SVG, with source navigation and text editing inside IDEA.
 
@@ -101,15 +101,18 @@ PLANTUML_JAR=/path/to/plantuml-1.2026.6.jar \
 node --test tests/plantuml-editing.test.cjs
 ```
 
-`CROSSNOTE_PREVIEW_TEST_BROWSER` overrides the default macOS Chrome executable path. Tests use temporary Markdown files and a separate headless browser. They cover diagram and Markdown source mapping, conflict rejection, includes, multiline/repeated text, formatting, lists, tables, code, CRLF, source-navigation ranges, IME input, and browser editing gestures. They do not exercise IDEA's live focus, caret, document, undo, or scroll integration.
+`MARKDOWN_INTERACT_TEST_BROWSER` overrides the default macOS Chrome executable path. Tests use temporary Markdown files and a separate headless browser. They cover diagram and Markdown source mapping, conflict rejection, includes, multiline/repeated text, formatting, lists, tables, code, CRLF, source-navigation ranges, IME input, and browser editing gestures. They do not exercise IDEA's live focus, caret, document, undo, or scroll integration.
 
-## Upgrading from Crossnote Markdown Preview
+## Replacing an earlier local build
 
-Markdown Interact was previously named Crossnote Markdown Preview. Existing
-installations retain the same plugin identity, preview-provider selection and
-saved runtime and notification settings when upgrading.
+Version 0.1.9 uses the new plugin ID `com.github.markdowninteract`. It is a separate
+plugin from earlier local builds, rather than an automatic update. Uninstall the
+previous plugin, install the new package, restart when prompted, and select
+**Markdown Interact** again in the Markdown preview settings.
 
-Managed runtime, browser output and PDF cache directories now use
-`<IDEA system>/markdown-interact`. The bundled runtime is extracted locally into
-the new directory on first use. Existing custom runtime paths remain unchanged;
-previous cache directories are left untouched.
+Plugin packages, actions, notifications, saved settings and preview resources now
+use Markdown Interact identities. Previous settings are not imported; re-enter
+custom runtime paths if needed. Managed runtime, browser output and PDF caches
+still use `<IDEA system>/markdown-interact`. Old cache directories are untouched.
+Crossnote remains the third-party rendering engine, so its package name,
+configuration fields, source tokens and license notices retain their real names.

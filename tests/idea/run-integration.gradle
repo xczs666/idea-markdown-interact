@@ -36,7 +36,7 @@ allprojects {
       jvmArgumentProviders.addAll(ide.jvmArgumentProviders)
       systemProperties = ide.systemProperties
       environment = ide.environment
-      systemProperty 'crossnote.integration.directory', output.absolutePath
+      systemProperty 'markdowninteract.integration.directory', output.absolutePath
       systemProperty 'idea.initially.ask.config', 'false'
       systemProperty 'jb.consents.confirmation.enabled', 'false'
       systemProperty 'idea.trust.all.projects', 'true'

@@ -31,7 +31,7 @@ function createMermaidEditor() {
         // Preserve CRLF in the browser's source snapshot via JSON, rather than
         // relying on HTML's mandatory newline normalization.
         const index = diagrams.length; diagrams.push(fence);
-        return `<div${attributes} data-crossnote-diagram="${id}:${index}" data-mermaid-from="${fence.from}" data-mermaid-source="${Buffer.from(fence.code).toString('base64')}">${body}</div>`;
+        return `<div${attributes} data-markdown-interact-diagram="${id}:${index}" data-mermaid-from="${fence.from}" data-mermaid-source="${Buffer.from(fence.code).toString('base64')}">${body}</div>`;
       });
       if (diagrams.length) put(snapshots, id, { file, content, diagrams });
       return result;

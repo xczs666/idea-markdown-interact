@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9
+
+- Use `com.github.markdowninteract` as the new plugin identity.
+- Rename plugin packages, classes, actions, settings and notification IDs.
+- Align preview resource paths, browser bridges, CSS and test configuration with Markdown Interact.
+- Preserve the Crossnote dependency and original third-party license notices.
+- Document fresh installation and preview-provider selection for earlier local builds.
+
 ## 0.1.8
 
 - Use official npm registry URLs for every locked package download.

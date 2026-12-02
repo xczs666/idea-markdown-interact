@@ -7,17 +7,17 @@ const { tmpdir } = require("node:os");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const readline = require("node:readline");
-const { svgText } = require("../src/main/resources/crossnote/plantuml-text.cjs");
-const { fenceAt } = require("../src/main/resources/crossnote/plantuml-editing.cjs");
+const { svgText } = require("../src/main/resources/markdown-interact/plantuml-text.cjs");
+const { fenceAt } = require("../src/main/resources/markdown-interact/plantuml-editing.cjs");
 
-const sidecarPath = path.resolve(__dirname, "../src/main/resources/crossnote/crossnote-sidecar.cjs");
+const sidecarPath = path.resolve(__dirname, "../src/main/resources/markdown-interact/markdown-interact-sidecar.cjs");
 let child, directory, file, nextId = 0, stderr = "";
 const pending = new Map();
 
 before(() => {
   assert.ok(process.env.CROSSNOTE_MODULE_PATH, "Set CROSSNOTE_MODULE_PATH to the Crossnote module directory");
   assert.ok(process.env.PLANTUML_JAR, "Set PLANTUML_JAR to the pinned PlantUML JAR");
-  directory = mkdtempSync(path.join(tmpdir(), "crossnote-text-test-"));
+  directory = mkdtempSync(path.join(tmpdir(), "markdown-interact-text-test-"));
   file = path.join(directory, "test.md");
   child = spawn(process.execPath, [sidecarPath], { stdio: ["pipe", "pipe", "pipe"] });
   child.stderr.on("data", data => stderr += data);
@@ -54,7 +54,7 @@ function request(method, content, edit, config, requestFile = file) {
 const markdown = code => `# Diagram\n\n\`\`\`plantuml\n${code}\n\`\`\`\n`;
 async function open(content, label, occurrence = 0) {
   const { html } = await request("render", content);
-  const diagram = /data-crossnote-diagram="([^"]+)"/.exec(html)?.[1];
+  const diagram = /data-markdown-interact-diagram="([^"]+)"/.exec(html)?.[1];
   assert.ok(diagram, "Editable diagram metadata is present");
   const svg = /<svg\b[\s\S]*?<\/svg>/.exec(html)[0];
   const matches = svgText(svg).texts.flatMap((value, index) => value === label ? [index] : []);
@@ -99,7 +99,7 @@ test("identical diagrams keep separate source ranges", async () => {
   const diagram = markdown("@startuml\nAlice -> Bob: Hello\n@enduml");
   const content = diagram + "\n" + diagram;
   const { html } = await request("render", content);
-  const ids = [...html.matchAll(/data-crossnote-diagram="([^"]+)"/g)].map(match => match[1]);
+  const ids = [...html.matchAll(/data-markdown-interact-diagram="([^"]+)"/g)].map(match => match[1]);
   const svg = /<svg\b[\s\S]*?<\/svg>/.exec(html)[0];
   const index = svgText(svg).texts.indexOf("Hello");
   const { result: target } = await request("mapPlantUmlText", content, { diagram: ids[1], index });
@@ -175,9 +175,9 @@ test("browser and export renders contain no editing metadata or controls", async
   const content = markdown("@startuml\nAlice -> Bob: Hello\n@enduml");
   const { html } = await request("render", content, undefined, { browserLayout: true });
   assert.ok(html.includes("<svg"));
-  assert.ok(!html.includes("data-crossnote-diagram"));
-  assert.ok(!html.includes("data-crossnote-markdown"));
-  assert.ok(!html.includes("crossnote-label-editor"));
+  assert.ok(!html.includes("data-markdown-interact-diagram"));
+  assert.ok(!html.includes("data-markdown-interact-markdown"));
+  assert.ok(!html.includes("markdown-interact-label-editor"));
 });
 
 function documentFor(html) {
@@ -187,7 +187,7 @@ function documentFor(html) {
 async function markdownTarget(content, selector, occurrence = 0) {
   const { html } = await request("render", content);
   const $ = documentFor(html);
-  const block = $(selector).eq(occurrence).closest("[data-crossnote-markdown]").attr("data-crossnote-markdown");
+  const block = $(selector).eq(occurrence).closest("[data-markdown-interact-markdown]").attr("data-markdown-interact-markdown");
   assert.ok(block, `Editable Markdown metadata is present: ${selector}`);
   return (await request("mapMarkdownText", content, { block })).result;
 }
@@ -210,18 +210,18 @@ test("Markdown rich paragraphs retain exact syntax, links, and multiline ranges"
 
 test("identical Markdown paragraphs and heading labels keep their own source ranges", async () => {
   const content = "# Same\n\nSame\n\nSame\n";
-  const target = await markdownTarget(content, "p [data-crossnote-markdown]", 1);
+  const target = await markdownTarget(content, "p [data-markdown-interact-markdown]", 1);
   assert.equal(target.from, content.lastIndexOf("Same"));
   const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value: "Last paragraph" });
   assert.equal(applyEdit(content, result), "# Same\n\nSame\n\nLast paragraph\n");
-  const heading = await markdownTarget(content, "h1 [data-crossnote-markdown]");
+  const heading = await markdownTarget(content, "h1 [data-markdown-interact-markdown]");
   assert.equal(heading.value, "# Same");
 });
 
 test("Markdown list and quote fragments retain task markers, nesting, and continuation prefixes", async () => {
   const cases = [
-    ["- [ ] Task\n  continuation\n  - Child\n", "li [data-crossnote-markdown]", "- [ ] Task\n  continuation"],
-    ["1. First\n   continuation\n2. Second\n", "li [data-crossnote-markdown]", "1. First\n   continuation"],
+    ["- [ ] Task\n  continuation\n  - Child\n", "li [data-markdown-interact-markdown]", "- [ ] Task\n  continuation"],
+    ["1. First\n   continuation\n2. Second\n", "li [data-markdown-interact-markdown]", "1. First\n   continuation"],
     ["> Quote **bold**\n> continuation\n\nTail\n", "blockquote strong", "> Quote **bold**\n> continuation"],
     ["> # Quoted title\n> Paragraph\n", "blockquote h1 span", "> # Quoted title"],
   ];
@@ -254,7 +254,7 @@ test("Markdown fenced and indented code blocks are editable without exposing dia
 
 test("Markdown front matter and CRLF do not shift source ranges or change line endings", async () => {
   const content = "---\r\ntitle: Metadata\r\n---\r\n\r\n# Title\r\n\r\nParagraph\r\nnext line\r\n";
-  const target = await markdownTarget(content, "p [data-crossnote-markdown]");
+  const target = await markdownTarget(content, "p [data-markdown-interact-markdown]");
   assert.equal(target.value, "Paragraph\r\nnext line");
   assert.equal(target.line, 7);
   const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value: "Updated\nnew line\nthird line" });
@@ -266,31 +266,31 @@ test("imported text has no local writable range while the surrounding Markdown r
   const content = 'Local paragraph\n\n@import "imported.md"\n\nSame\n';
   const { html } = await request("render", content);
   const $ = documentFor(html);
-  const blocks = $("[data-crossnote-markdown]");
+  const blocks = $("[data-markdown-interact-markdown]");
   assert.equal(blocks.length, 2);
   assert.equal(blocks.eq(0).text(), "Local paragraph");
   assert.equal(blocks.eq(1).text(), "Same");
-  const block = blocks.eq(1).attr("data-crossnote-markdown");
+  const block = blocks.eq(1).attr("data-markdown-interact-markdown");
   const { result: target } = await request("mapMarkdownText", content, { block });
   assert.equal(target.from, content.lastIndexOf("Same"));
 });
 
 test("TOC, standalone images, and explicit heading/fence attributes preserve following Markdown ranges", async () => {
   const content = '# Title {#custom .test}\n\n[TOC]\n\n![alt](missing.png)\n\n```js {class="test"}\ncode\n```\n\nTail\n';
-  const target = await markdownTarget(content, "p span[data-crossnote-markdown]");
+  const target = await markdownTarget(content, "p span[data-markdown-interact-markdown]");
   assert.equal(target.value, "Tail");
   assert.equal(target.from, content.indexOf("Tail"));
   const { html } = await request("render", content);
   const $ = documentFor(html);
-  assert.equal($(".md-toc [data-crossnote-markdown], .crossnote-floating-toc [data-crossnote-markdown]").length, 0);
+  assert.equal($(".md-toc [data-markdown-interact-markdown], .markdown-interact-floating-toc [data-markdown-interact-markdown]").length, 0);
 });
 
 test("an unsupported preprocessor rewrite stops subsequent source binding", async () => {
   const content = "Local paragraph\n\nText ^block-id\n\nTail\n";
   const { html } = await request("render", content);
   const $ = documentFor(html);
-  assert.equal($("[data-crossnote-markdown]").length, 1);
-  assert.equal($("[data-crossnote-markdown]").text(), "Local paragraph");
+  assert.equal($("[data-markdown-interact-markdown]").length, 1);
+  assert.equal($("[data-markdown-interact-markdown]").text(), "Local paragraph");
 });
 
 test("editing metadata preserves the rendered Markdown, links, heading IDs, and TOC", async () => {
@@ -299,9 +299,9 @@ test("editing metadata preserves the rendered Markdown, links, heading IDs, and 
   const standalone = (await request("render", content, undefined, { browserLayout: true })).html;
   const canonical = html => {
     const $ = documentFor(html);
-    $("[data-crossnote-markdown]").each((_, node) => {
+    $("[data-markdown-interact-markdown]").each((_, node) => {
       if (node.tagName === "span") $(node).replaceWith($(node).contents());
-      else $(node).removeAttr("data-crossnote-markdown");
+      else $(node).removeAttr("data-markdown-interact-markdown");
     });
     $("script").remove();
     return $("body").html();
@@ -324,7 +324,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
   const runtimeRequire = createRequire(path.join(process.env.CROSSNOTE_MODULE_PATH, "package.json"));
   const puppeteer = runtimeRequire("puppeteer-core");
   const browser = await puppeteer.launch({
-    executablePath: process.env.CROSSNOTE_PREVIEW_TEST_BROWSER || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    executablePath: process.env.MARKDOWN_INTERACT_TEST_BROWSER || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     headless: true,
   });
   try {
@@ -333,7 +333,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     const errors = [], events = [];
     page.on("pageerror", error => errors.push(error.message));
     let source, holdLocation = false, heldLocation = null;
-    await page.exposeFunction("crossnoteTestSend", async event => {
+    await page.exposeFunction("markdownInteractTestSend", async event => {
       events.push(event);
       const methods = { mapPlantUmlText: "mapPlantUmlText", locatePlantUmlText: "mapPlantUmlText", commitPlantUmlText: "preparePlantUmlTextEdit",
         mapMarkdownText: "mapMarkdownText", commitMarkdownText: "prepareMarkdownTextEdit" };
@@ -342,34 +342,34 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
         const { result } = await request(methods[event.type], source, event);
         if (event.type === "locatePlantUmlText") {
           if (holdLocation) { heldLocation = { request: event.request, result }; return; }
-          await page.evaluate((id, value) => window.crossnoteReceiveSourceLocation(id, value), event.request, result);
+          await page.evaluate((id, value) => window.markdownInteractReceiveSourceLocation(id, value), event.request, result);
         } else if (event.type.startsWith("commit")) {
           source = source.slice(0, result.from) + result.replacement + source.slice(result.to);
-          await page.evaluate((id) => window.crossnoteReceiveTextEdit(id, { committed: true }), event.request);
-        } else await page.evaluate((id, value) => window.crossnoteReceiveTextEdit(id, value), event.request, result);
+          await page.evaluate((id) => window.markdownInteractReceiveTextEdit(id, { committed: true }), event.request);
+        } else await page.evaluate((id, value) => window.markdownInteractReceiveTextEdit(id, value), event.request, result);
       } catch (error) {
-        await page.evaluate((id, message, location) => window[location ? "crossnoteReceiveSourceLocation" : "crossnoteReceiveTextEdit"](id, { error: message }), event.request, error.message, event.type === "locatePlantUmlText");
+        await page.evaluate((id, message, location) => window[location ? "markdownInteractReceiveSourceLocation" : "markdownInteractReceiveTextEdit"](id, { error: message }), event.request, error.message, event.type === "locatePlantUmlText");
       }
     });
     const mount = async content => {
       source = content; events.length = 0; heldLocation = null;
       const { html } = await request("render", content);
       await page.setContent(html);
-      await page.addStyleTag({ content: readFileSync(path.resolve(__dirname, "../src/main/resources/crossnote/preview-text-editing.css"), "utf8") });
+      await page.addStyleTag({ content: readFileSync(path.resolve(__dirname, "../src/main/resources/markdown-interact/preview-text-editing.css"), "utf8") });
       // JCEF installs its trusted bridge through executeJavaScript, independently
       // of document script permissions. Match that path without weakening CSP.
-      await page.evaluate(readFileSync(path.resolve(__dirname, "../src/main/resources/crossnote/preview-text-editing.js"), "utf8"));
+      await page.evaluate(readFileSync(path.resolve(__dirname, "../src/main/resources/markdown-interact/preview-text-editing.js"), "utf8"));
       await page.evaluate(() => {
-        window.crossnoteTestEvents = [];
-        window.crossnoteInstallTextEditing(event => {
-          window.crossnoteTestEvents.push(event);
-          return window.crossnoteTestSend(event);
+        window.markdownInteractTestEvents = [];
+        window.markdownInteractInstallTextEditing(event => {
+          window.markdownInteractTestEvents.push(event);
+          return window.markdownInteractTestSend(event);
         });
         // The existing preview handler also runs; a double click must stop it
         // before it can navigate and take focus away from the textarea.
         document.addEventListener("click", event => {
           const node = event.target.closest("[data-source-line]");
-          if (node) window.crossnoteTestSend({ type: "navigate", line: Number(node.dataset.sourceLine) });
+          if (node) window.markdownInteractTestSend({ type: "navigate", line: Number(node.dataset.sourceLine) });
         });
       });
     };
@@ -382,13 +382,13 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
       await page.mouse.click(point.x, point.y, { clickCount: 2 });
     };
     const waitForEditor = () => page.waitForFunction(() => {
-      const input = document.querySelector(".crossnote-label-editor textarea"); return input && !input.readOnly;
+      const input = document.querySelector(".markdown-interact-label-editor textarea"); return input && !input.readOnly;
     });
     const submitWithKeyboard = async () => {
       await page.focus("textarea");
       await page.keyboard.down("Control"); await page.keyboard.press("Enter"); await page.keyboard.up("Control");
     };
-    const locateSource = () => page.$$eval(".crossnote-label-actions button", buttons =>
+    const locateSource = () => page.$$eval(".markdown-interact-label-actions button", buttons =>
       buttons.find(button => button.textContent === "定位源码").click());
     const content = markdown("@startuml\nAlice -> Bob: Hello\n@enduml");
     await mount(content);
@@ -403,7 +403,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     assert.equal(events.filter(event => event.type === "commitPlantUmlText").length, 0);
     await page.keyboard.press("Backspace");
     await submitWithKeyboard();
-    await page.waitForFunction(() => !document.querySelector(".crossnote-label-editor"));
+    await page.waitForFunction(() => !document.querySelector(".markdown-interact-label-editor"));
     assert.equal(source, content.replace("Hello", "Updated"));
     assert.equal(events.filter(event => event.type === "commitPlantUmlText").length, 1);
 
@@ -411,14 +411,14 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     await doubleClickLabel("Hello"); await waitForEditor();
     await page.$eval("textarea", input => input.select()); await page.keyboard.type("Cancelled");
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector(".crossnote-label-editor"));
+    await page.waitForFunction(() => !document.querySelector(".markdown-interact-label-editor"));
     assert.equal(source, content);
 
     await mount(content);
     await doubleClickLabel("Hello"); await waitForEditor();
     await page.$eval("textarea", input => { input.value = "Unsubmitted diagram draft"; });
     await locateSource();
-    assert.equal(await page.$(".crossnote-label-editor"), null, "Source navigation closes the diagram editor even with an unsubmitted draft");
+    assert.equal(await page.$(".markdown-interact-label-editor"), null, "Source navigation closes the diagram editor even with an unsubmitted draft");
     assert.equal(source, content, "Locating source does not submit the draft");
     assert.equal(events.filter(event => event.type === "commitPlantUmlText").length, 0);
     assert.equal(events.filter(event => event.type === "navigate").length, 1);
@@ -434,7 +434,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     assert.equal(await page.$eval("textarea", input => input.value), "Draft");
     source = "External change\n" + content;
     await submitWithKeyboard();
-    await page.waitForFunction(() => document.querySelector(".crossnote-label-message")?.textContent.includes("source changed"));
+    await page.waitForFunction(() => document.querySelector(".markdown-interact-label-message")?.textContent.includes("source changed"));
     assert.equal(await page.$eval("textarea", input => input.value), "Draft");
     assert.equal(source, "External change\n" + content);
     await page.keyboard.press("Escape");
@@ -445,8 +445,8 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
       return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
     });
     await page.mouse.click(point.x, point.y);
-    await page.waitForFunction(() => document.querySelector(".crossnote-label-editor") === null);
-    await page.waitForFunction(() => window.crossnoteTestEvents.some(event => event.type === "navigate"));
+    await page.waitForFunction(() => document.querySelector(".markdown-interact-label-editor") === null);
+    await page.waitForFunction(() => window.markdownInteractTestEvents.some(event => event.type === "navigate"));
     assert.equal(events.filter(event => event.type === "navigate").length, 1, "Single click still navigates once");
     const preciseLocation = events.find(event => event.type === "navigate");
     assert.equal(content.slice(preciseLocation.from, preciseLocation.to), "Hello", "A UML label click selects its exact source field");
@@ -460,7 +460,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
       const rect = node.getBoundingClientRect(); return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
     });
     await page.mouse.click(repeatedPoint.x, repeatedPoint.y);
-    await page.waitForFunction(() => window.crossnoteTestEvents.some(event => event.type === "navigate"));
+    await page.waitForFunction(() => window.markdownInteractTestEvents.some(event => event.type === "navigate"));
     assert.equal(events.find(event => event.type === "navigate").from, repeated.lastIndexOf("Same"));
 
     await mount(content);
@@ -470,16 +470,16 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
       const rect = line.getBoundingClientRect(); return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
     });
     await page.mouse.click(shapePoint.x, shapePoint.y);
-    await page.waitForFunction(() => window.crossnoteTestEvents.some(event => event.type === "navigate"));
+    await page.waitForFunction(() => window.markdownInteractTestEvents.some(event => event.type === "navigate"));
     const shapeLocation = events.find(event => event.type === "navigate");
     assert.equal(content.slice(shapeLocation.from, shapeLocation.to), "Hello", "Clicking an arrow with one label uses that label's source");
 
     await mount(content); holdLocation = true;
     await page.mouse.click(point.x, point.y);
-    await page.waitForFunction(() => window.crossnoteTestEvents.some(event => event.type === "locatePlantUmlText"));
+    await page.waitForFunction(() => window.markdownInteractTestEvents.some(event => event.type === "locatePlantUmlText"));
     await doubleClickLabel("Hello"); await waitForEditor();
     assert.ok(heldLocation, "The earlier location response is ready to deliver");
-    await page.evaluate((id, response) => window.crossnoteReceiveSourceLocation(id, response), heldLocation.request, heldLocation.result);
+    await page.evaluate((id, response) => window.markdownInteractReceiveSourceLocation(id, response), heldLocation.request, heldLocation.result);
     assert.equal(events.filter(event => event.type === "navigate").length, 0, "A late single-click response cannot steal focus from a double-click editor");
     assert.equal(await page.$eval("textarea", input => document.activeElement === input), true);
     await page.keyboard.press("Escape"); holdLocation = false;
@@ -500,7 +500,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     const navigation = events.find(event => event.type === "navigate");
     assert.equal(navigation.line, 3);
     assert.equal(prose.slice(navigation.from, navigation.to), "Paragraph **bold** and [link](other.md)\nnext line");
-    assert.equal(await page.$(".crossnote-label-editor"), null, "Source navigation closes a clean Markdown editor");
+    assert.equal(await page.$(".markdown-interact-label-editor"), null, "Source navigation closes a clean Markdown editor");
     await doubleClick("p strong");
     await page.$eval("textarea", input => { input.value = input.value.replace("bold", "changed"); input.focus();
       input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
@@ -508,7 +508,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     assert.equal(events.filter(event => event.type === "commitMarkdownText").length, 0, "IME confirmation never commits");
     await page.$eval("textarea", input => input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
     await submitWithKeyboard();
-    await page.waitForFunction(() => !document.querySelector(".crossnote-label-editor"));
+    await page.waitForFunction(() => !document.querySelector(".markdown-interact-label-editor"));
     assert.equal(source, prose.replace("**bold**", "**changed**"));
 
     for (const [selector, expected] of [["h1 span", "# Heading"], ["li span", "- [ ] Task"],
@@ -524,7 +524,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     await page.$eval("textarea", input => { input.value = "Draft **formatted**"; });
     source = "External change\n" + prose;
     await submitWithKeyboard();
-    await page.waitForFunction(() => document.querySelector(".crossnote-label-message")?.textContent.includes("source changed"));
+    await page.waitForFunction(() => document.querySelector(".markdown-interact-label-message")?.textContent.includes("source changed"));
     assert.equal(await page.$eval("textarea", input => input.value), "Draft **formatted**");
     assert.equal(source, "External change\n" + prose);
     await page.keyboard.press("Escape");
@@ -532,7 +532,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     await mount(prose); await doubleClick("p strong");
     await page.$eval("textarea", input => { input.value = "Unsubmitted Markdown draft"; });
     await locateSource();
-    assert.equal(await page.$(".crossnote-label-editor"), null, "Source navigation closes a dirty Markdown editor");
+    assert.equal(await page.$(".markdown-interact-label-editor"), null, "Source navigation closes a dirty Markdown editor");
     assert.equal(source, prose);
     assert.equal(events.filter(event => event.type === "commitMarkdownText").length, 0);
     assert.equal(events.filter(event => event.type === "navigate").length, 1);
@@ -548,7 +548,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
 test("floating TOC retains collapsed drag positions, expanded dimensions, and persisted layout", async () => {
   const runtimeRequire = createRequire(path.join(process.env.CROSSNOTE_MODULE_PATH, "package.json"));
   const browser = await runtimeRequire("puppeteer-core").launch({
-    executablePath: process.env.CROSSNOTE_PREVIEW_TEST_BROWSER || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    executablePath: process.env.MARKDOWN_INTERACT_TEST_BROWSER || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     headless: true,
     args: ["--allow-file-access-from-files"],
   });
@@ -556,28 +556,28 @@ test("floating TOC retains collapsed drag positions, expanded dimensions, and pe
     const page = await browser.newPage();
     await page.setViewport({ width: 1100, height: 800 });
     await page.evaluateOnNewDocument(() => {
-      window.crossnoteTocLayouts = [];
-      addEventListener("crossnote-toc-layout", event => window.crossnoteTocLayouts.push(event.detail));
+      window.markdownInteractTocLayouts = [];
+      addEventListener("markdown-interact-toc-layout", event => window.markdownInteractTocLayouts.push(event.detail));
     });
     const { html } = await request("render", "# Document\n\n## Section\n\n### Child\n\nText\n");
     const previewFile = path.join(directory, "toc-layout.html");
     writeFileSync(previewFile, html);
-    const tocSelector = ".crossnote-floating-toc";
+    const tocSelector = ".markdown-interact-floating-toc";
     const summarySelector = tocSelector + " > summary";
     const rectangle = () => page.$eval(tocSelector, toc => {
       const rect = toc.getBoundingClientRect();
       return { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) };
     });
-    const savedLayout = () => page.evaluate(() => JSON.parse(localStorage.getItem("crossnote-toc-layout:" + location.pathname)));
-    const waitForLayout = () => page.waitForFunction(() => window.crossnoteTocLayouts.length > 0);
+    const savedLayout = () => page.evaluate(() => JSON.parse(localStorage.getItem("markdown-interact-toc-layout:" + location.pathname)));
+    const waitForLayout = () => page.waitForFunction(() => window.markdownInteractTocLayouts.length > 0);
     const setOpen = async open => {
-      const count = await page.evaluate(() => window.crossnoteTocLayouts.length);
+      const count = await page.evaluate(() => window.markdownInteractTocLayouts.length);
       await page.click(summarySelector);
       await page.waitForFunction((selector, expected) => document.querySelector(selector).open === expected, {}, tocSelector, open);
-      if (open) await page.waitForFunction(previous => window.crossnoteTocLayouts.length > previous, {}, count);
+      if (open) await page.waitForFunction(previous => window.markdownInteractTocLayouts.length > previous, {}, count);
     };
     const dragTo = async (x, y) => {
-      const toc = await rectangle(), handle = await (await page.$(".crossnote-toc-drag")).boundingBox();
+      const toc = await rectangle(), handle = await (await page.$(".markdown-interact-toc-drag")).boundingBox();
       const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
       await page.mouse.move(start.x, start.y); await page.mouse.down();
       await page.mouse.move(start.x + x - toc.x, start.y + y - toc.y, { steps: 8 });
@@ -587,7 +587,7 @@ test("floating TOC retains collapsed drag positions, expanded dimensions, and pe
     await page.goto(pathToFileURL(previewFile).href);
     await waitForLayout();
     await page.$eval(tocSelector, toc => { toc.style.width = "340px"; toc.style.height = "320px"; });
-    await page.waitForFunction(() => window.crossnoteTocLayouts.at(-1)?.width === 340 && window.crossnoteTocLayouts.at(-1)?.height === 320);
+    await page.waitForFunction(() => window.markdownInteractTocLayouts.at(-1)?.width === 340 && window.markdownInteractTocLayouts.at(-1)?.height === 320);
     const expanded = await rectangle();
     assert.deepEqual(await dragTo(500, 80), { ...expanded, x: 500, y: 80 }, "Dragging an expanded TOC retains its dimensions");
     assert.deepEqual(await savedLayout(), await rectangle());
@@ -597,21 +597,21 @@ test("floating TOC retains collapsed drag positions, expanded dimensions, and pe
     await setOpen(true);
     assert.deepEqual(await rectangle(), { ...expanded, x: dropped.x, y: dropped.y }, "Expanding keeps the collapsed drag position and restores the expanded size");
     assert.deepEqual(await savedLayout(), await rectangle(), "The new position persists in browser storage");
-    assert.deepEqual(await page.evaluate(() => window.crossnoteTocLayouts.at(-1)), await rectangle(), "IDEA receives the new position with expanded dimensions");
+    assert.deepEqual(await page.evaluate(() => window.markdownInteractTocLayouts.at(-1)), await rectangle(), "IDEA receives the new position with expanded dimensions");
 
     await setOpen(false);
     const collapsedDrop = await dragTo(220, 160);
     const collapsedSaved = await savedLayout();
     assert.deepEqual(collapsedSaved, { ...expanded, x: collapsedDrop.x, y: collapsedDrop.y }, "Dragging while closed preserves the expanded dimensions");
-    assert.deepEqual(await page.evaluate(() => window.crossnoteTocLayouts.at(-1)), collapsedSaved, "IDEA receives collapsed drag updates before the TOC opens");
+    assert.deepEqual(await page.evaluate(() => window.markdownInteractTocLayouts.at(-1)), collapsedSaved, "IDEA receives collapsed drag updates before the TOC opens");
     await page.reload(); await waitForLayout();
     assert.deepEqual(await rectangle(), collapsedSaved, "Refreshing restores a position saved while collapsed");
     await page.evaluate(layout => {
-      const toc = document.querySelector(".crossnote-floating-toc");
+      const toc = document.querySelector(".markdown-interact-floating-toc");
       toc.open = false;
-      window.crossnoteApplyTocLayout(layout);
+      window.markdownInteractApplyTocLayout(layout);
     }, collapsedSaved);
-    await page.waitForFunction(() => !document.querySelector(".crossnote-floating-toc").open && document.querySelector(".crossnote-floating-toc").style.width === "");
+    await page.waitForFunction(() => !document.querySelector(".markdown-interact-floating-toc").open && document.querySelector(".markdown-interact-floating-toc").style.width === "");
     await setOpen(true);
     assert.deepEqual(await rectangle(), collapsedSaved, "Restoring a collapsed IDEA preview retains its latest position and expanded size");
 

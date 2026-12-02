@@ -7,16 +7,16 @@ const { tmpdir } = require('node:os');
 const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
 const readline = require('node:readline');
-const { exportPdf, cancelPdfExports } = require('../src/main/resources/crossnote/pdf-export.cjs');
+const { exportPdf, cancelPdfExports } = require('../src/main/resources/markdown-interact/pdf-export.cjs');
 let child, browser, page, directory, file, source, nextId = 0, errors = [], events = [];
 const pending = new Map(), root = path.resolve(__dirname, '..');
-const chrome = process.env.CROSSNOTE_PREVIEW_TEST_BROWSER || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chrome = process.env.MARKDOWN_INTERACT_TEST_BROWSER || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const fence = code => '\n```mermaid\n' + code + '\n```\n';
 before(async () => {
   assert.ok(process.env.CROSSNOTE_MODULE_PATH && process.env.MERMAID_ASSET_PATH && process.env.ZENUML_ASSET_PATH && process.env.PLANTUML_JAR, 'Configure the bundled runtime and browser resources');
-  directory = fs.mkdtempSync(path.join(tmpdir(), 'crossnote-mermaid-integration-'));
+  directory = fs.mkdtempSync(path.join(tmpdir(), 'markdown-interact-mermaid-integration-'));
   file = path.join(directory, 'document.md'); fs.writeFileSync(file, '');
-  child = spawn(process.execPath, [path.join(root, 'src/main/resources/crossnote/crossnote-sidecar.cjs')], { env: process.env });
+  child = spawn(process.execPath, [path.join(root, 'src/main/resources/markdown-interact/markdown-interact-sidecar.cjs')], { env: process.env });
   let stderr = ''; child.stderr.on('data', data => stderr += data);
   readline.createInterface({ input: child.stdout }).on('line', line => {
     const reply = JSON.parse(line), waiter = pending.get(reply.id);
@@ -34,12 +34,12 @@ before(async () => {
     events.push(event);
     const methods = { mapMermaidText: 'mapMermaidText', commitMermaidText: 'prepareMermaidTextEdit', locateMermaidText: 'mapMermaidText' };
     if (!methods[event.type]) return;
-    const callback = event.type === 'locateMermaidText' ? 'crossnoteReceiveSourceLocation' : 'crossnoteReceiveTextEdit';
+    const callback = event.type === 'locateMermaidText' ? 'markdownInteractReceiveSourceLocation' : 'markdownInteractReceiveTextEdit';
     try {
       const { result } = await request(methods[event.type], source, { edit: event });
       if (event.type.startsWith('commit')) {
         for (const item of [...result.changes].sort((a,b) => b.from - a.from)) source = source.slice(0, item.from) + item.replacement + source.slice(item.to);
-        await page.evaluate(id => window.crossnoteReceiveTextEdit(id, { committed: true }), event.request);
+        await page.evaluate(id => window.markdownInteractReceiveTextEdit(id, { committed: true }), event.request);
       } else await page.evaluate((callback, id, result) => window[callback](id, result), callback, event.request, result);
     } catch (error) { await page.evaluate((callback, id, message) => window[callback](id, { error: message }), callback, event.request, error.message); }
   });
@@ -63,17 +63,17 @@ async function mount(content, config = {}) {
   const { html } = await request('render', content, { config });
   const output = path.join(directory, 'preview.html'); fs.writeFileSync(output, html);
   await page.goto(pathToFileURL(output).href, { waitUntil: 'load' });
-  const state = await page.evaluate(() => window.crossnoteReady);
+  const state = await page.evaluate(() => window.markdownInteractReady);
   return { html, state };
 }
 async function bridge() {
-  await page.evaluate(fs.readFileSync(path.join(root, 'src/main/resources/crossnote/preview-text-editing.js'), 'utf8'));
-  await page.evaluate(() => window.crossnoteInstallTextEditing(window.testSend));
+  await page.evaluate(fs.readFileSync(path.join(root, 'src/main/resources/markdown-interact/preview-text-editing.js'), 'utf8'));
+  await page.evaluate(() => window.markdownInteractInstallTextEditing(window.testSend));
 }
 async function clickLabel(label, clickCount) {
   const point = await page.evaluate(label => {
-    const svg = document.querySelector('.crossnote-mermaid svg');
-    const node = window.crossnoteMermaid.labels(svg).find(node => node.textContent.trim() === label);
+    const svg = document.querySelector('.markdown-interact-mermaid svg');
+    const node = window.markdownInteractMermaid.labels(svg).find(node => node.textContent.trim() === label);
     if (!node) throw new Error('Missing label: ' + label);
     node.scrollIntoView({ block: 'center' }); const box = node.getBoundingClientRect();
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -86,7 +86,7 @@ test('offline HTML renders every registered type and keeps export free of editin
   const { html, state } = await mount(content, { browserLayout: true, floatingTocEnabled: false });
   assert.equal(state.status, 'success', JSON.stringify(state));
   assert.equal(state.diagrams.length, Object.keys(require('./fixtures/mermaid-text.json')).length);
-  assert.doesNotMatch(html, /data-crossnote-diagram=|data-mermaid-source=|crossnoteInstallTextEditing|globalThis.crossnoteZenumlParse =/);
+  assert.doesNotMatch(html, /data-markdown-interact-diagram=|data-mermaid-source=|markdownInteractInstallTextEditing|globalThis.markdownInteractZenumlParse =/);
   assert.deepEqual(errors, []);
   const registered = await page.evaluate(() => mermaid.getRegisteredDiagramsMetadata().map(d => d.id).filter(id => !['error','---'].includes(id)).sort());
   assert.deepEqual(registered, ['flowchart-elk','mindmap','architecture','agentflow','c4','kanban','classDiagram','er','gantt','info','pie','requirement','sequence','swimlane','flowchart-v2','timeline','gitGraph','stateDiagram','journey','quadrantChart','sankey','packet','xychart','block','eventmodeling','treeView','radar','ishikawa','treemap','railroad','railroadEbnf','railroadAbnf','railroadPeg','venn','wardley','cynefin','usecase','zenuml'].sort());
@@ -107,37 +107,37 @@ test('single click locates exact source; double click edits HTML labels; source 
   await new Promise((resolve, reject) => { const start = Date.now(); const poll = () => events.some(e => e.type === 'navigate') ? resolve() : Date.now() - start > 10000 ? reject(new Error('Navigation timed out')) : setTimeout(poll, 20); poll(); });
   const navigation = events.find(e => e.type === 'navigate'); assert.equal(content.slice(navigation.from, navigation.to), '审批');
   events = []; await clickLabel('审批', 2);
-  await page.waitForFunction(() => document.querySelector('.crossnote-label-editor textarea')?.readOnly === false);
-  await page.evaluate(() => { const input = document.querySelector('.crossnote-label-editor textarea'); input.value = '通过'; });
+  await page.waitForFunction(() => document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false);
+  await page.evaluate(() => { const input = document.querySelector('.markdown-interact-label-editor textarea'); input.value = '通过'; });
   await page.keyboard.down('Control'); await page.keyboard.press('Enter'); await page.keyboard.up('Control');
-  await page.waitForFunction(() => !document.querySelector('.crossnote-label-editor'));
+  await page.waitForFunction(() => !document.querySelector('.markdown-interact-label-editor'));
   assert.equal(source, content.replace('审批', '通过'));
   await mount(source); await bridge(); events = []; await clickLabel('通过', 2);
-  await page.waitForFunction(() => document.querySelector('.crossnote-label-editor textarea')?.readOnly === false);
-  await page.evaluate(() => [...document.querySelectorAll('.crossnote-label-editor button')].find(b => b.textContent === '定位源码').click());
-  await page.waitForFunction(() => !document.querySelector('.crossnote-label-editor'));
+  await page.waitForFunction(() => document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false);
+  await page.evaluate(() => [...document.querySelectorAll('.markdown-interact-label-editor button')].find(b => b.textContent === '定位源码').click());
+  await page.waitForFunction(() => !document.querySelector('.markdown-interact-label-editor'));
   const types = events.map(e => e.type); assert.ok(types.lastIndexOf('textEditing') < types.lastIndexOf('navigate'));
   assert.deepEqual(errors, []);
 });
 test('generated numbering navigates and explains without keeping an editor open', async () => {
   await mount(fence('sequenceDiagram\n autonumber\n A->>B: Message')); await bridge();
   await clickLabel('1', 2);
-  await page.waitForSelector('.crossnote-label-notice');
-  assert.equal(await page.$('.crossnote-label-editor'), null);
+  await page.waitForSelector('.markdown-interact-label-notice');
+  assert.equal(await page.$('.markdown-interact-label-editor'), null);
   const event = events.find(e => e.type === 'navigate'); assert.match(source.slice(event.from, event.to), /autonumber/);
 });
 test('combined ZenUML captions let the user edit one independent field', async () => {
   const content = fence('zenuml\nA\nA.hello(id)');
   await mount(content); await bridge(); await clickLabel('hello(id)', 2);
-  await page.waitForSelector('.crossnote-label-editor select');
-  await page.waitForFunction(() => document.querySelector('.crossnote-label-editor textarea')?.readOnly === false);
-  assert.deepEqual(await page.$$eval('.crossnote-label-editor option', options => options.map(option => option.textContent)), ['hello', 'id']);
-  await page.select('.crossnote-label-editor select', '1');
-  await page.waitForFunction(() => document.querySelector('.crossnote-label-editor textarea')?.value === 'id' && !document.querySelector('.crossnote-label-editor textarea').readOnly);
-  await page.type('.crossnote-label-editor textarea', 'Request');
-  assert.equal(await page.$eval('.crossnote-label-editor select', select => select.disabled), true);
+  await page.waitForSelector('.markdown-interact-label-editor select');
+  await page.waitForFunction(() => document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false);
+  assert.deepEqual(await page.$$eval('.markdown-interact-label-editor option', options => options.map(option => option.textContent)), ['hello', 'id']);
+  await page.select('.markdown-interact-label-editor select', '1');
+  await page.waitForFunction(() => document.querySelector('.markdown-interact-label-editor textarea')?.value === 'id' && !document.querySelector('.markdown-interact-label-editor textarea').readOnly);
+  await page.type('.markdown-interact-label-editor textarea', 'Request');
+  assert.equal(await page.$eval('.markdown-interact-label-editor select', select => select.disabled), true);
   await page.keyboard.down('Control'); await page.keyboard.press('Enter'); await page.keyboard.up('Control');
-  await page.waitForFunction(() => !document.querySelector('.crossnote-label-editor'));
+  await page.waitForFunction(() => !document.querySelector('.markdown-interact-label-editor'));
   assert.equal(source, content.replace('hello(id)', 'hello(idRequest)'));
 });
 test('a failed diagram leaves other diagrams usable and prevents overwriting a PDF', async () => {
@@ -152,7 +152,7 @@ test('a failed diagram leaves other diagrams usable and prevents overwriting a P
   await request('exportPdf', '# PDF\n' + Object.values(require('./fixtures/mermaid-text.json')).map(fence).join('\n'), { pdf: { chrome, output, cache } });
   assert.equal(fs.readFileSync(output).subarray(0,5).toString(), '%PDF-');
   assert.deepEqual(fs.readdirSync(cache), []);
-  assert.equal(fs.readdirSync(directory).some(name => name.startsWith('.crossnote-')), false);
+  assert.equal(fs.readdirSync(directory).some(name => name.startsWith('.markdown-interact-')), false);
 });
 test('PDF timeout closes its browser, removes temporary files and preserves output', async () => {
   let closed = false, printed = false;

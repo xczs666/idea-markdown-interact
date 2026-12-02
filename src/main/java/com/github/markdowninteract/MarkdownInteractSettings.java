@@ -1,4 +1,4 @@
-package com.github.crossnotepreview;
+package com.github.markdowninteract;
 
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.components.PersistentStateComponent;
@@ -6,8 +6,8 @@ import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import org.jetbrains.annotations.NotNull;
 
-@State(name = "CrossnotePreviewSettings", storages = @Storage("crossnotePreview.xml"))
-public final class CrossnoteSettings implements PersistentStateComponent<CrossnoteSettings.StateData> {
+@State(name = "MarkdownInteractSettings", storages = @Storage("markdownInteract.xml"))
+public final class MarkdownInteractSettings implements PersistentStateComponent<MarkdownInteractSettings.StateData> {
     public static final class StateData {
         public String nodePath = "";
         public String crossnoteModulePath = "";
@@ -21,8 +21,8 @@ public final class CrossnoteSettings implements PersistentStateComponent<Crossno
 
     private StateData state = new StateData();
 
-    public static CrossnoteSettings getInstance() {
-        return ApplicationManager.getApplication().getService(CrossnoteSettings.class);
+    public static MarkdownInteractSettings getInstance() {
+        return ApplicationManager.getApplication().getService(MarkdownInteractSettings.class);
     }
 
     @Override

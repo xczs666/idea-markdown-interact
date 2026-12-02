@@ -1,4 +1,4 @@
-package com.github.crossnotepreview;
+package com.github.markdowninteract;
 
 import com.intellij.ide.BrowserUtil;
 import com.intellij.notification.NotificationGroupManager;
@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public final class OpenCrossnoteInBrowserAction extends AnAction {
+public final class OpenMarkdownInteractInBrowserAction extends AnAction {
     @Override
     public void update(@NotNull AnActionEvent event) {
         VirtualFile file = event.getData(CommonDataKeys.VIRTUAL_FILE);
@@ -50,7 +50,7 @@ public final class OpenCrossnoteInBrowserAction extends AnAction {
             }
         }
 
-        CrossnoteRuntimeService.getInstance()
+        MarkdownInteractRuntimeService.getInstance()
             .renderForBrowser(file.getPath(), content)
             .whenComplete((html, error) -> {
                 if (error != null) {
@@ -71,7 +71,7 @@ public final class OpenCrossnoteInBrowserAction extends AnAction {
     private static Path browserOutputPath(VirtualFile file) {
         String baseName = file.getNameWithoutExtension().replaceAll("[^A-Za-z0-9._-]", "_");
         String pathHash = Integer.toUnsignedString(file.getPath().hashCode(), 16);
-        return CrossnoteRuntimeService.systemDirectory().resolve("browser")
+        return MarkdownInteractRuntimeService.systemDirectory().resolve("browser")
             .resolve(baseName + "-" + pathHash + ".html");
     }
 
@@ -86,7 +86,7 @@ public final class OpenCrossnoteInBrowserAction extends AnAction {
     private static void notifyError(String message) {
         ApplicationManager.getApplication().invokeLater(() ->
             NotificationGroupManager.getInstance()
-                .getNotificationGroup("Crossnote Preview")
+                .getNotificationGroup("Markdown Interact")
                 .createNotification("Unable to open Markdown Interact preview", message, NotificationType.ERROR)
                 .notify(null)
         );

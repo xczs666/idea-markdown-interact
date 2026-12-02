@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
-const renderer = fs.readFileSync(path.resolve(__dirname, '../src/main/resources/crossnote/mermaid-browser.js'), 'utf8');
+const renderer = fs.readFileSync(path.resolve(__dirname, '../src/main/resources/markdown-interact/mermaid-browser.js'), 'utf8');
 let browser;
 before(async () => {
   assert.ok(process.env.CROSSNOTE_MODULE_PATH, 'Set CROSSNOTE_MODULE_PATH to the installed Crossnote module');
   const puppeteer = createRequire(path.join(process.env.CROSSNOTE_MODULE_PATH, 'package.json'))('puppeteer-core');
-  browser = await puppeteer.launch({ executablePath: process.env.CROSSNOTE_PREVIEW_TEST_BROWSER || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  browser = await puppeteer.launch({ executablePath: process.env.MARKDOWN_INTERACT_TEST_BROWSER || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 });
 after(async () => { if (browser) await browser.close(); });
 async function scenario(run) {
@@ -28,7 +28,7 @@ test('a rendering timeout completes with an error and does not queue more blocke
   await page.evaluate(() => { document.body.innerHTML = '<div class="mermaid">first</div><div class="mermaid">second</div>'; });
   // Accelerate only the watchdog; completion still depends on the actual state.
   await page.evaluate(renderer.replace('30000', '30'));
-  const result = await page.evaluate(async () => ({ state: await crossnoteReady, calls: renderCalls }));
+  const result = await page.evaluate(async () => ({ state: await markdownInteractReady, calls: renderCalls }));
   assert.equal(result.state.status, 'error');
   assert.deepEqual(result.state.diagrams.map(d => d.status), ['timeout', 'error']);
   assert.equal(result.calls, 1);
@@ -40,7 +40,7 @@ test('a render completing after page disposal cannot replace the old DOM or sign
   const result = await page.evaluate(async () => {
     dispatchEvent(new Event('pagehide'));
     finishRender({svg: '<svg><text>Late result</text></svg>'});
-    const state = await crossnoteReady;
+    const state = await markdownInteractReady;
     return { status: state.status, text: document.querySelector('.mermaid').textContent };
   });
   assert.equal(result.text, 'original'); assert.notEqual(result.status, 'success');

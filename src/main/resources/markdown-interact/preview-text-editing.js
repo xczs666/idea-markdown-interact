@@ -1,12 +1,12 @@
-window.crossnoteInstallTextEditing = send => {
+window.markdownInteractInstallTextEditing = send => {
   let active = null, clickTimer = 0, pendingNavigation = null;
-  const diagramFor = node => node.closest('p.plantuml, .crossnote-mermaid');
+  const diagramFor = node => node.closest('p.plantuml, .markdown-interact-mermaid');
   const lineFor = node => Number((diagramFor(node) || node.closest('[data-source-line]'))?.dataset.sourceLine || 1);
-  const labelsFor = svg => svg.closest('.crossnote-mermaid') && window.crossnoteMermaid ? window.crossnoteMermaid.labels(svg) : [...svg.querySelectorAll('text, foreignObject')];
+  const labelsFor = svg => svg.closest('.markdown-interact-mermaid') && window.markdownInteractMermaid ? window.markdownInteractMermaid.labels(svg) : [...svg.querySelectorAll('text, foreignObject')];
   const diagramTextAt = target => {
-    const label = target.closest?.('p.plantuml svg text, .crossnote-mermaid svg text, .crossnote-mermaid svg foreignObject');
-    if (label) return label.closest('.crossnote-mermaid') ? labelsFor(label.closest('svg')).find(node => node === target || node.contains(target)) || label : label;
-    const diagram = target.closest?.('p.plantuml svg, .crossnote-mermaid svg');
+    const label = target.closest?.('p.plantuml svg text, .markdown-interact-mermaid svg text, .markdown-interact-mermaid svg foreignObject');
+    if (label) return label.closest('.markdown-interact-mermaid') ? labelsFor(label.closest('svg')).find(node => node === target || node.contains(target)) || label : label;
+    const diagram = target.closest?.('p.plantuml svg, .markdown-interact-mermaid svg');
     if (!diagram) return null;
     for (let group = target.closest('g'); group && diagram.contains(group); group = group.parentElement?.closest('g')) {
       const labels = labelsFor(group);
@@ -16,9 +16,9 @@ window.crossnoteInstallTextEditing = send => {
     return null;
   };
   const textAt = event => {
-    if (event.target.closest?.('.crossnote-floating-toc, .md-toc, button, input, select, textarea')) return null;
+    if (event.target.closest?.('.markdown-interact-floating-toc, .md-toc, button, input, select, textarea')) return null;
     return diagramTextAt(event.target)
-      || (!event.target.closest?.('svg, p.plantuml, .mermaid') && event.target.closest?.('[data-crossnote-markdown]'));
+      || (!event.target.closest?.('svg, p.plantuml, .mermaid') && event.target.closest?.('[data-markdown-interact-markdown]'));
   };
   const stop = event => { event.preventDefault(); event.stopImmediatePropagation(); };
   const close = () => {
@@ -42,7 +42,7 @@ window.crossnoteInstallTextEditing = send => {
     status('正在校验并更新源码…');
     const current = active;
     try {
-      if (current.mermaid) await window.crossnoteMermaid.prepare(current.diagram, current.index, current.input.value);
+      if (current.mermaid) await window.markdownInteractMermaid.prepare(current.diagram, current.index, current.input.value);
       if (active !== current) return;
       send({ type: current.markdown ? 'commitMarkdownText' : current.mermaid ? 'commitMermaidText' : 'commitPlantUmlText', request: current.id, session: current.session, value: current.input.value });
     } catch (error) {
@@ -60,15 +60,15 @@ window.crossnoteInstallTextEditing = send => {
     }
     const paragraph = diagramFor(anchor);
     const svg = anchor.closest('svg');
-    const markdown = !!anchor.dataset.crossnoteMarkdown;
-    const mermaid = paragraph?.classList.contains('crossnote-mermaid');
+    const markdown = !!anchor.dataset.markdownInteractMarkdown;
+    const mermaid = paragraph?.classList.contains('markdown-interact-mermaid');
     const form = document.createElement('div');
-    form.className = 'crossnote-label-editor';
+    form.className = 'markdown-interact-label-editor';
     form.setAttribute('role', 'group'); form.setAttribute('aria-label', markdown ? '编辑 Markdown' : '编辑图中文字');
-    if (markdown) form.classList.add('crossnote-markdown-editor');
+    if (markdown) form.classList.add('markdown-interact-markdown-editor');
     const input = document.createElement('textarea');
     input.setAttribute('aria-label', markdown ? 'Markdown 源码片段' : '图中文字'); input.spellcheck = false; input.rows = 3; input.readOnly = true;
-    const actions = document.createElement('div'); actions.className = 'crossnote-label-actions';
+    const actions = document.createElement('div'); actions.className = 'markdown-interact-label-actions';
     const button = (label, action) => {
       const element = document.createElement('button'); element.type = 'button'; element.textContent = label;
       element.addEventListener('click', action); actions.append(element); return element;
@@ -81,10 +81,10 @@ window.crossnoteInstallTextEditing = send => {
       close();
       send(navigation);
     });
-    const message = document.createElement('div'); message.className = 'crossnote-label-message';
+    const message = document.createElement('div'); message.className = 'markdown-interact-label-message';
     form.append(input, actions, message);
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
-    active = { id, form, input, anchor, markdown, mermaid, diagram: paragraph?.dataset.crossnoteDiagram,
+    active = { id, form, input, anchor, markdown, mermaid, diagram: paragraph?.dataset.markdownInteractDiagram,
       index: svg ? labelsFor(svg).indexOf(anchor) : -1, submit: submitButton, message, original: '', line: lineFor(anchor), busy: false, composing: false };
     input.addEventListener('compositionstart', () => { if (active?.id === id) active.composing = true; });
     input.addEventListener('compositionend', () => { if (active?.id === id) active.composing = false; });
@@ -101,22 +101,22 @@ window.crossnoteInstallTextEditing = send => {
     send({ type: 'textEditing', open: true, top: Math.round(scrollY) });
     if (markdown) {
       status('正在确认文字来源…');
-      send({ type: 'mapMarkdownText', request: id, block: anchor.dataset.crossnoteMarkdown });
+      send({ type: 'mapMarkdownText', request: id, block: anchor.dataset.markdownInteractMarkdown });
       return;
     }
-    if (!paragraph?.dataset.crossnoteDiagram) {
+    if (!paragraph?.dataset.markdownInteractDiagram) {
       status('无法确认这段文字对应的源码，请使用“定位源码”。'); return;
     }
     status('正在确认文字来源…');
     if (mermaid) {
       const current = active;
-      window.crossnoteMermaid.map(current.diagram, current.index).then(result => {
+      window.markdownInteractMermaid.map(current.diagram, current.index).then(result => {
         if (active !== current) return;
         if (result.readOnly) {
           const base = Number(paragraph.dataset.mermaidFrom);
           const navigation = { type: 'navigate', line: lineFor(anchor), from: base + result.from, to: base + result.to };
           close();
-          const notice = document.createElement('div'); notice.className = 'crossnote-label-notice'; notice.setAttribute('role', 'status'); notice.textContent = result.reason;
+          const notice = document.createElement('div'); notice.className = 'markdown-interact-label-notice'; notice.setAttribute('role', 'status'); notice.textContent = result.reason;
           document.body.append(notice); setTimeout(() => notice.remove(), 7000);
           send(navigation); return;
         }
@@ -130,16 +130,16 @@ window.crossnoteInstallTextEditing = send => {
           choice.addEventListener('change', async () => {
             choice.disabled = true; input.readOnly = true; current.submit.disabled = true; current.session = null;
             try {
-              const target = await window.crossnoteMermaid.choose(current.diagram, current.index, Number(choice.value));
+              const target = await window.markdownInteractMermaid.choose(current.diagram, current.index, Number(choice.value));
               if (active === current) send({ type: 'mapMermaidText', request: id, diagram: current.diagram, target });
             } catch (error) { if (active === current) { status(error.message); choice.disabled = false; } }
           });
         }
         send({ type: 'mapMermaidText', request: id, diagram: current.diagram, target: result.target });
       }).catch(error => { if (active === current) status('暂时无法确认文字来源，请使用“定位源码”。\n' + error.message); });
-    } else send({ type: 'mapPlantUmlText', request: id, diagram: paragraph.dataset.crossnoteDiagram, index: [...svg.querySelectorAll('text')].indexOf(anchor) });
+    } else send({ type: 'mapPlantUmlText', request: id, diagram: paragraph.dataset.markdownInteractDiagram, index: [...svg.querySelectorAll('text')].indexOf(anchor) });
   };
-  window.crossnoteReceiveTextEdit = (id, response) => {
+  window.markdownInteractReceiveTextEdit = (id, response) => {
     if (!active || active.id !== id) return;
     active.busy = false;
     if (response.error) {
@@ -160,7 +160,7 @@ window.crossnoteInstallTextEditing = send => {
     position(); active.input.focus({ preventScroll: true });
     active.input.setSelectionRange(active.input.value.length, active.input.value.length);
   };
-  window.crossnoteReceiveSourceLocation = (id, response) => {
+  window.markdownInteractReceiveSourceLocation = (id, response) => {
     if (!pendingNavigation || pendingNavigation.id !== id || active) return;
     const fallback = pendingNavigation.line;
     pendingNavigation = null;
@@ -192,19 +192,19 @@ window.crossnoteInstallTextEditing = send => {
         document.getElementById(id)?.scrollIntoView();
       }
       else if (href) send({ type: 'link', href: clickedLink.href.baseVal || clickedLink.href });
-      else if (diagramFor(text)?.dataset.crossnoteDiagram) {
+      else if (diagramFor(text)?.dataset.markdownInteractDiagram) {
         const paragraph = diagramFor(text), svg = text.closest('svg');
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
         pendingNavigation = { id, line: lineFor(text) };
-        if (paragraph.classList.contains('crossnote-mermaid')) {
-          window.crossnoteMermaid.map(paragraph.dataset.crossnoteDiagram, labelsFor(svg).indexOf(text)).then(result => {
+        if (paragraph.classList.contains('markdown-interact-mermaid')) {
+          window.markdownInteractMermaid.map(paragraph.dataset.markdownInteractDiagram, labelsFor(svg).indexOf(text)).then(result => {
             if (!pendingNavigation || pendingNavigation.id !== id || active) return;
             if (result.readOnly) {
               const base = Number(paragraph.dataset.mermaidFrom);
-              window.crossnoteReceiveSourceLocation(id, { line: lineFor(text), from: base + result.from, to: base + result.to });
-            } else send({ type: 'locateMermaidText', request: id, diagram: paragraph.dataset.crossnoteDiagram, target: result.target });
-          }).catch(error => window.crossnoteReceiveSourceLocation(id, { error: error.message }));
-        } else send({ type: 'locatePlantUmlText', request: id, diagram: paragraph.dataset.crossnoteDiagram,
+              window.markdownInteractReceiveSourceLocation(id, { line: lineFor(text), from: base + result.from, to: base + result.to });
+            } else send({ type: 'locateMermaidText', request: id, diagram: paragraph.dataset.markdownInteractDiagram, target: result.target });
+          }).catch(error => window.markdownInteractReceiveSourceLocation(id, { error: error.message }));
+        } else send({ type: 'locatePlantUmlText', request: id, diagram: paragraph.dataset.markdownInteractDiagram,
           index: [...svg.querySelectorAll('text')].indexOf(text) });
       }
       else send({ type: 'navigate', line: lineFor(text) });

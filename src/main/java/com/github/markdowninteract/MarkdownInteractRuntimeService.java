@@ -1,4 +1,4 @@
-package com.github.crossnotepreview;
+package com.github.markdowninteract;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -36,14 +36,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-public final class CrossnoteRuntimeService implements Disposable {
-    private static final Logger LOG = Logger.getInstance(CrossnoteRuntimeService.class);
+public final class MarkdownInteractRuntimeService implements Disposable {
+    private static final Logger LOG = Logger.getInstance(MarkdownInteractRuntimeService.class);
     private static final Gson GSON = new Gson();
     private static final String CROSSNOTE_VERSION = "0.9.31";
     private static final String PLANTUML_VERSION = "1.2026.6";
     private static final int MIN_NODE_MAJOR = 18;
-    private static final String BUNDLED_RUNTIME_ARCHIVE = "/crossnote/bundled-runtime.zip";
-    private static final String BUNDLED_RUNTIME_PROPERTIES = "/crossnote/bundled-runtime.properties";
+    private static final String BUNDLED_RUNTIME_ARCHIVE = "/markdown-interact/bundled-runtime.zip";
+    private static final String BUNDLED_RUNTIME_PROPERTIES = "/markdown-interact/bundled-runtime.properties";
 
     private final AtomicLong requestIds = new AtomicLong();
     private final Map<Long, CompletableFuture<JsonObject>> pendingRequests = new ConcurrentHashMap<>();
@@ -53,8 +53,8 @@ public final class CrossnoteRuntimeService implements Disposable {
     private BufferedWriter writer;
     private volatile String lastError = "";
 
-    public static CrossnoteRuntimeService getInstance() {
-        return ApplicationManager.getApplication().getService(CrossnoteRuntimeService.class);
+    public static MarkdownInteractRuntimeService getInstance() {
+        return ApplicationManager.getApplication().getService(MarkdownInteractRuntimeService.class);
     }
 
     static Path systemDirectory() {
@@ -110,7 +110,7 @@ public final class CrossnoteRuntimeService implements Disposable {
             request.addProperty("method", "render");
             request.addProperty("file", filePath);
             request.addProperty("content", content);
-            CrossnoteSettings.StateData settings = CrossnoteSettings.getInstance().getState();
+            MarkdownInteractSettings.StateData settings = MarkdownInteractSettings.getInstance().getState();
             JsonObject config = new JsonObject();
             config.addProperty("floatingTocEnabled", floatingTocEnabled == null ? settings.floatingTocEnabled : floatingTocEnabled);
             config.addProperty("floatingTocPosition", settings.floatingTocPosition);
@@ -134,7 +134,7 @@ public final class CrossnoteRuntimeService implements Disposable {
             request.addProperty("file", filePath);
             request.addProperty("content", content);
             request.add("edit", edit);
-            return sendRequest(request, CrossnoteSettings.getInstance().getState().renderTimeoutMillis)
+            return sendRequest(request, MarkdownInteractSettings.getInstance().getState().renderTimeoutMillis)
                 .thenApply(response -> response.getAsJsonObject("result"));
         });
     }
@@ -146,7 +146,7 @@ public final class CrossnoteRuntimeService implements Disposable {
         result.whenComplete((value, error) -> pendingRequests.remove(id, result));
         try {
             synchronized (processLock) {
-                if (writer == null) throw new IOException("Crossnote runtime is not running");
+                if (writer == null) throw new IOException("Markdown Interact runtime is not running");
                 writer.write(GSON.toJson(request));
                 writer.newLine();
                 writer.flush();
@@ -157,7 +157,7 @@ public final class CrossnoteRuntimeService implements Disposable {
 
     public void restart() {
         synchronized (processLock) {
-            stopProcess(new IOException("Crossnote runtime settings changed"));
+            stopProcess(new IOException("Markdown Interact runtime settings changed"));
         }
     }
 
@@ -192,7 +192,7 @@ public final class CrossnoteRuntimeService implements Disposable {
     @Override
     public void dispose() {
         synchronized (processLock) {
-            stopProcess(new IOException("Crossnote runtime stopped"));
+            stopProcess(new IOException("Markdown Interact runtime stopped"));
         }
     }
 
@@ -244,13 +244,13 @@ public final class CrossnoteRuntimeService implements Disposable {
                 } else {
                     String message = response.has("error")
                         ? response.get("error").getAsString()
-                        : "Crossnote returned an empty response";
+                        : "Markdown Interact renderer returned an empty response";
                     future.completeExceptionally(new IOException(message));
                 }
             }
         } catch (Exception error) {
             if (startedProcess.isAlive()) {
-                LOG.warn("Failed reading Crossnote responses", error);
+                LOG.warn("Failed reading renderer responses", error);
             }
         }
     }
@@ -262,11 +262,11 @@ public final class CrossnoteRuntimeService implements Disposable {
             String line;
             while ((line = reader.readLine()) != null) {
                 lastError = line;
-                LOG.warn("Crossnote sidecar: " + line);
+                LOG.warn("Markdown Interact renderer: " + line);
             }
         } catch (IOException error) {
             if (startedProcess.isAlive()) {
-                LOG.warn("Failed reading Crossnote errors", error);
+                LOG.warn("Failed reading renderer errors", error);
             }
         }
     }
@@ -277,7 +277,7 @@ public final class CrossnoteRuntimeService implements Disposable {
                 return;
             }
             String message = lastError.isBlank()
-                ? "Crossnote sidecar exited with code " + startedProcess.exitValue()
+                ? "Markdown Interact renderer exited with code " + startedProcess.exitValue()
                 : lastError;
             stopProcess(new IOException(message));
         }
@@ -305,19 +305,19 @@ public final class CrossnoteRuntimeService implements Disposable {
     private Path installSidecar() throws IOException {
         Path directory = systemDirectory();
         Files.createDirectories(directory);
-        for (String resource : List.of("crossnote-sidecar.cjs", "plantuml-editing.cjs", "plantuml-text.cjs", "markdown-editing.cjs",
+        for (String resource : List.of("markdown-interact-sidecar.cjs", "plantuml-editing.cjs", "plantuml-text.cjs", "markdown-editing.cjs",
             "mermaid-editing.cjs", "mermaid-fields.cjs", "mermaid-browser.js", "mermaid.min.js", "pdf-export.cjs",
             "zenuml-browser.js", "mermaid-zenuml.js")) {
-            try (InputStream source = CrossnoteRuntimeService.class.getResourceAsStream("/crossnote/" + resource)) {
-                if (source == null) throw new IOException("Bundled Crossnote resource is missing: " + resource);
+            try (InputStream source = MarkdownInteractRuntimeService.class.getResourceAsStream("/markdown-interact/" + resource)) {
+                if (source == null) throw new IOException("Bundled Markdown Interact resource is missing: " + resource);
                 Files.copy(source, directory.resolve(resource), StandardCopyOption.REPLACE_EXISTING);
             }
         }
-        return directory.resolve("crossnote-sidecar.cjs");
+        return directory.resolve("markdown-interact-sidecar.cjs");
     }
 
     private RuntimePaths prepareRuntime() throws IOException {
-        CrossnoteSettings.StateData settings = CrossnoteSettings.getInstance().getState();
+        MarkdownInteractSettings.StateData settings = MarkdownInteractSettings.getInstance().getState();
         Path node = resolveNode(settings.nodePath);
         BundleInfo bundle = readBundledRuntimeInfo();
         validateNode(node, bundle);
@@ -387,7 +387,7 @@ public final class CrossnoteRuntimeService implements Disposable {
 
     private static BundleInfo readBundledRuntimeInfo() throws IOException {
         Properties properties = new Properties();
-        try (InputStream input = CrossnoteRuntimeService.class.getResourceAsStream(BUNDLED_RUNTIME_PROPERTIES)) {
+        try (InputStream input = MarkdownInteractRuntimeService.class.getResourceAsStream(BUNDLED_RUNTIME_PROPERTIES)) {
             if (input == null) throw new IOException("Bundled runtime metadata is missing");
             properties.load(input);
         }
@@ -417,8 +417,8 @@ public final class CrossnoteRuntimeService implements Disposable {
     private static BundledRuntime extractBundledRuntime(boolean force) throws IOException {
         BundleInfo bundle = readBundledRuntimeInfo();
         byte[] archive;
-        try (InputStream input = CrossnoteRuntimeService.class.getResourceAsStream(BUNDLED_RUNTIME_ARCHIVE)) {
-            if (input == null) throw new IOException("Bundled Crossnote runtime is missing");
+        try (InputStream input = MarkdownInteractRuntimeService.class.getResourceAsStream(BUNDLED_RUNTIME_ARCHIVE)) {
+            if (input == null) throw new IOException("Bundled Markdown Interact runtime is missing");
             archive = input.readAllBytes();
         }
         String checksum = sha256(archive);

@@ -48,7 +48,7 @@ function createPlantUmlEditor({ renderSvg, environment }) {
         try { fingerprint ??= environment(); } catch { return whole; }
         const index = diagrams.length;
         diagrams.push({ ...fence, svg, environment: fingerprint });
-        return `<p${attributes} data-crossnote-diagram="${id}:${index}">${body}</p>`;
+        return `<p${attributes} data-markdown-interact-diagram="${id}:${index}">${body}</p>`;
       });
       if (diagrams.length) boundedSet(snapshots, id, { file, content, diagrams }, 32);
       return annotated;

@@ -254,7 +254,7 @@ function mermaidTexts(svg) {
     // Parse as HTML, as the preview does, rather than truncating on XML errors.
     const doc = new DOMParser().parseFromString(svg, "text/html");
     return mermaidLabelNodes(doc.querySelector('svg')).map(node => {
-      if (node.dataset.crossnoteFullLabel !== undefined) return node.dataset.crossnoteFullLabel;
+      if (node.dataset.markdownInteractFullLabel !== undefined) return node.dataset.markdownInteractFullLabel;
       const clone = node.cloneNode(true);
       clone.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
       return clone.textContent.trimEnd();
@@ -276,15 +276,15 @@ function mermaidLabelNodes(svg) {
       const total = name.cloneNode();
       name.textContent = node.textContent.slice(0, split);
       total.textContent = node.textContent.slice(split);
-      name.classList.add('crossnote-sankey-name'); total.classList.add('crossnote-sankey-value');
+      name.classList.add('markdown-interact-sankey-name'); total.classList.add('markdown-interact-sankey-value');
       node.replaceChildren(name, total);
     }
     if (sankey && node.querySelectorAll('tspan').length > 1) return [...node.querySelectorAll('tspan')];
     if (eventModel && node.tagName === 'foreignObject' && node.querySelector('b')) return [...node.querySelectorAll('b, code')];
     return [node];
   });
-  if (nodes.some(node => node.dataset.crossnoteTreeOrder !== undefined)) {
-    nodes.sort((a, b) => Number(a.dataset.crossnoteTreeOrder ?? -1) - Number(b.dataset.crossnoteTreeOrder ?? -1));
+  if (nodes.some(node => node.dataset.markdownInteractTreeOrder !== undefined)) {
+    nodes.sort((a, b) => Number(a.dataset.markdownInteractTreeOrder ?? -1) - Number(b.dataset.markdownInteractTreeOrder ?? -1));
   }
   return nodes;
 }
@@ -304,7 +304,7 @@ function mermaidCandidates(code, selected) {
     if (!found.has(key) && field.value.trim() && (comparable(selected).includes(comparable(field.value)) || comparable(field.value).includes(comparable(selected)))) found.set(key, field);
   };
   if (sourceFamily(code, 'mermaid') === 'zenuml' && typeof window !== 'undefined') {
-    for (const range of window.crossnoteZenumlFieldRanges(code)) add(candidate(code, range.from, range.to));
+    for (const range of window.markdownInteractZenumlFieldRanges(code)) add(candidate(code, range.from, range.to));
   }
   if (sourceFamily(code, 'mermaid') === 'requirementdiagram') {
     for (const match of code.matchAll(/^\s*(risk|verifymethod):\s*(\w+)[ \t]*$/gm)) {
@@ -400,7 +400,7 @@ function configurationRanges(code, property, value, mappingKeys = false) {
   return ranges;
 }
 function renameRanges(code, family, value) {
-  if (family === 'zenuml') return window.crossnoteZenumlSourceRanges(code, value);
+  if (family === 'zenuml') return window.markdownInteractZenumlSourceRanges(code, value);
   const ranges = [];
   const add = (from, to) => {
     let raw = code.slice(from, to);
@@ -604,7 +604,7 @@ async function mapMermaidText(baseline, index, render) {
   if (candidates.length > MAX_CANDIDATES) throw new Error("Mermaid field validation failed: Too many same-name source candidates");
   const matches = [];
   if (current.family === 'zenuml') {
-    for (const field of window.crossnoteZenumlCompositeFields(baseline.code, selected)) {
+    for (const field of window.markdownInteractZenumlCompositeFields(baseline.code, selected)) {
       try {
         const proven = await bind(baseline, field, render, index);
         matches.push({ ...field, ...contexts(baseline.code, field), indices: proven.indices,

@@ -23,8 +23,8 @@ not replace those terms.
 In the installed plugin JAR:
 
 - `META-INF/THIRD_PARTY_NOTICES.md`: generated npm notices.
-- `crossnote/MERMAID_LICENSE` and `crossnote/MERMAID_THIRD_PARTY_NOTICES`: Mermaid notices.
-- `crossnote/MERMAID_ZENUML_LICENSE` and `crossnote/ZENUML_LICENSE`: ZenUML licenses.
+- `markdown-interact/MERMAID_LICENSE` and `markdown-interact/MERMAID_THIRD_PARTY_NOTICES`: Mermaid notices.
+- `markdown-interact/MERMAID_ZENUML_LICENSE` and `markdown-interact/ZENUML_LICENSE`: ZenUML licenses.
 - `META-INF/third-party-sources/`: pinned upstream source archives, including
   PlantUML and dvi2html with their build scripts, and sources of PlantUML's
   embedded libraries. `runtime/third-party-sources.json` records their immutable
@@ -36,7 +36,7 @@ attribution from the document or selected diagram resources.
 
 ## Adapted PlantUML field mapping
 
-The field mapping in `src/main/resources/crossnote/plantuml-text.cjs` is adapted
+The field mapping in `src/main/resources/markdown-interact/plantuml-text.cjs` is adapted
 from `obsidian-diagram-ink` 0.3.2, `src/text-mapping.ts` and `src/svg-text.ts`.
 The complete original MIT notice remains in that file:
 

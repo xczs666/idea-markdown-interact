@@ -1,4 +1,4 @@
-package com.github.crossnotepreview;
+package com.github.markdowninteract;
 
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.application.ApplicationManager;
@@ -18,7 +18,7 @@ import javax.swing.JButton;
 import javax.swing.Box;
 import java.util.Objects;
 
-public final class CrossnoteConfigurable implements Configurable {
+public final class MarkdownInteractConfigurable implements Configurable {
     private TextFieldWithBrowseButton nodePath;
     private TextFieldWithBrowseButton crossnoteModulePath;
     private TextFieldWithBrowseButton plantUmlJarPath;
@@ -66,13 +66,13 @@ public final class CrossnoteConfigurable implements Configurable {
         floatingTocPosition = new JComboBox<>(new String[]{"right", "left"});
         floatingTocWidth = new JBTextField();
         JButton testRuntime = new JButton("Test Runtime");
-        testRuntime.addActionListener(event -> CrossnoteRuntimeService.getInstance().checkRuntime().whenComplete((result, error) ->
+        testRuntime.addActionListener(event -> MarkdownInteractRuntimeService.getInstance().checkRuntime().whenComplete((result, error) ->
             ApplicationManager.getApplication().invokeLater(() -> {
                 if (error == null) Messages.showInfoMessage(result, "Markdown Interact Runtime");
                 else Messages.showErrorDialog(rootMessage(error), "Markdown Interact Runtime");
             })));
         JButton installRuntime = new JButton("Extract/Repair Bundled Runtime");
-        installRuntime.addActionListener(event -> CrossnoteRuntimeService.getInstance().repairBundledRuntime().whenComplete((result, error) ->
+        installRuntime.addActionListener(event -> MarkdownInteractRuntimeService.getInstance().repairBundledRuntime().whenComplete((result, error) ->
             ApplicationManager.getApplication().invokeLater(() -> {
                 if (error == null) { reset(); Messages.showInfoMessage("Bundled runtime extracted to " + result, "Markdown Interact Runtime"); }
                 else Messages.showErrorDialog(rootMessage(error), "Markdown Interact Runtime");
@@ -99,7 +99,7 @@ public final class CrossnoteConfigurable implements Configurable {
 
     @Override
     public boolean isModified() {
-        CrossnoteSettings.StateData state = CrossnoteSettings.getInstance().getState();
+        MarkdownInteractSettings.StateData state = MarkdownInteractSettings.getInstance().getState();
         return !Objects.equals(nodePath.getText(), state.nodePath)
             || !Objects.equals(crossnoteModulePath.getText(), state.crossnoteModulePath)
             || !Objects.equals(plantUmlJarPath.getText(), state.plantUmlJarPath)
@@ -112,7 +112,7 @@ public final class CrossnoteConfigurable implements Configurable {
 
     @Override
     public void apply() {
-        CrossnoteSettings.StateData state = CrossnoteSettings.getInstance().getState();
+        MarkdownInteractSettings.StateData state = MarkdownInteractSettings.getInstance().getState();
         state.nodePath = nodePath.getText().trim();
         state.crossnoteModulePath = crossnoteModulePath.getText().trim();
         state.plantUmlJarPath = plantUmlJarPath.getText().trim();
@@ -121,7 +121,7 @@ public final class CrossnoteConfigurable implements Configurable {
         state.floatingTocEnabled = floatingTocEnabled.isSelected();
         state.floatingTocPosition = selected(floatingTocPosition);
         state.floatingTocWidth = parseInt(floatingTocWidth, 300, 220, 520);
-        CrossnoteRuntimeService.getInstance().restart();
+        MarkdownInteractRuntimeService.getInstance().restart();
     }
 
     @Override
@@ -129,7 +129,7 @@ public final class CrossnoteConfigurable implements Configurable {
         if (nodePath == null) {
             return;
         }
-        CrossnoteSettings.StateData state = CrossnoteSettings.getInstance().getState();
+        MarkdownInteractSettings.StateData state = MarkdownInteractSettings.getInstance().getState();
         nodePath.setText(state.nodePath);
         crossnoteModulePath.setText(state.crossnoteModulePath);
         plantUmlJarPath.setText(state.plantUmlJarPath);

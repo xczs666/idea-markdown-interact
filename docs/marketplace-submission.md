@@ -6,13 +6,13 @@
 | --- | --- |
 | Name | Markdown Interact |
 | Public vendor name | xczs666 |
-| Plugin ID | com.github.crossnotepreview (preserved for upgrades) |
+| Plugin ID | com.github.markdowninteract (new listing identity in 0.1.9) |
 | License | MIT for original plugin code; bundled dependencies retain their licenses |
 | Source | https://github.com/xczs666/idea-markdown-interact |
 | Issue tracker | https://github.com/xczs666/idea-markdown-interact/issues |
 | Privacy | https://github.com/xczs666/idea-markdown-interact/blob/main/PRIVACY.md |
 | Suggested tags | Markdown, Diagrams, Editor |
-| Package | `build/releases/markdown-interact-0.1.8-macos-universal.zip` |
+| Package | `build/releases/markdown-interact-0.1.9-macos-universal.zip` |
 | IDE range | IntelliJ IDEA 2022.3–2026.1, builds 223–261.* |
 | OS | macOS; arm64 and x64 Node.js processes |
 | Prerequisites | Node.js 18+, bundled Markdown plugin, JCEF; local Chrome/Edge/Chromium for PDF |
@@ -44,8 +44,8 @@ tests, without IDE chrome. Standalone browser exports remain static. The
 
 export CROSSNOTE_MODULE_PATH="$PWD/build/generated/bundled-runtime/universal/npm/node_modules/crossnote"
 export PLANTUML_JAR="$PWD/build/generated/bundled-runtime/universal/plantuml/plantuml-1.2026.6.jar"
-export MERMAID_ASSET_PATH="$PWD/build/generated/mermaid-resources/crossnote/mermaid.min.js"
-export ZENUML_ASSET_PATH="$PWD/build/generated/mermaid-resources/crossnote/mermaid-zenuml.js"
+export MERMAID_ASSET_PATH="$PWD/build/generated/mermaid-resources/markdown-interact/mermaid.min.js"
+export ZENUML_ASSET_PATH="$PWD/build/generated/mermaid-resources/markdown-interact/mermaid-zenuml.js"
 node --test --test-concurrency=1 tests/*.test.cjs
 ```
 

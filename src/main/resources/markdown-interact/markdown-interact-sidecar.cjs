@@ -13,11 +13,12 @@ const { createRequire } = require("node:module");
 
 if (process.argv.includes("--help")) {
   process.stdout.write("Markdown Interact sidecar. Reads JSON requests from stdin and writes JSON responses to stdout.\n" +
+    "Usage: node markdown-interact-sidecar.cjs [--help] < requests.jsonl\n" +
     "Methods: render, mapPlantUmlText, preparePlantUmlTextEdit, mapMarkdownText, prepareMarkdownTextEdit, mapMermaidText, prepareMermaidTextEdit, exportPdf.\n" +
     "exportPdf additionally requires pdf.chrome (local browser executable), pdf.output and pdf.cache (absolute paths); writes the requested PDF after successful rendering.\n" +
     "Required environment: CROSSNOTE_MODULE_PATH (Crossnote module directory), PLANTUML_JAR (local JAR).\n" +
     "Optional environment: MERMAID_ASSET_PATH and ZENUML_ASSET_PATH (pinned browser assets; default to bundled sibling resources).\n" +
-    "Example: CROSSNOTE_MODULE_PATH=/path/to/crossnote PLANTUML_JAR=/path/to/plantuml.jar node crossnote-sidecar.cjs < requests.jsonl\n");
+    "Example: CROSSNOTE_MODULE_PATH=/path/to/crossnote PLANTUML_JAR=/path/to/plantuml.jar node markdown-interact-sidecar.cjs < requests.jsonl\n");
   process.exit(0);
 }
 
@@ -111,13 +112,13 @@ async function renderMarkdown(filePath, content, config = {}) {
   const annotatedHtml = config.browserLayout ? result.html : mermaidEditor.attach(diagramEditor.attach(result.html, filePath, content), filePath, content);
   const html = addSourceOffsets(annotatedHtml, content);
   const floatingToc = config.floatingTocEnabled !== false && result.tocHTML
-    ? `<details class="crossnote-floating-toc" open>
+    ? `<details class="markdown-interact-floating-toc" open>
   <summary>目录</summary>
   <nav>${result.tocHTML}</nav>
 </details>`
     : "";
   const bodyClass = config.browserLayout
-    ? "preview-container crossnote-browser-layout"
+    ? "preview-container markdown-interact-browser-layout"
     : "preview-container";
   const nonce = randomUUID().replaceAll("-", "");
   const script = text => `<script nonce="${nonce}">${text.replace(/<\/script/gi, "<\\/script")}</script>`;
@@ -133,10 +134,10 @@ async function renderMarkdown(filePath, content, config = {}) {
     // renderer. Vendor upgrades must explicitly revalidate the semantic adapter.
     const hook = "var detector_default = plugin;";
     if (zen.split(hook).length !== 2) throw new Error("The ZenUML adapter does not match this vendor version");
-    const hooked = zen.replace(hook, hook + "globalThis.crossnoteZenumlParse = code => { init_zenuml_esm(); return R82(code); }; globalThis.crossnoteZenumlScene = code => { init_zenuml_esm(); return XI(code).geometry; };");
+    const hooked = zen.replace(hook, hook + "globalThis.markdownInteractZenumlParse = code => { init_zenuml_esm(); return R82(code); }; globalThis.markdownInteractZenumlScene = code => { init_zenuml_esm(); return XI(code).geometry; };");
     mermaidScripts += script(config.browserLayout ? zen : hooked);
     if (!config.browserLayout) mermaidScripts += script(fs.readFileSync(path.join(__dirname, "zenuml-browser.js"), "utf8"));
-    if (!config.browserLayout) mermaidScripts += script(`(() => { const module = { exports: {} }; ${fs.readFileSync(path.join(__dirname, "mermaid-fields.cjs"), "utf8")}\nwindow.crossnoteMermaidFields = module.exports; })();`);
+    if (!config.browserLayout) mermaidScripts += script(`(() => { const module = { exports: {} }; ${fs.readFileSync(path.join(__dirname, "mermaid-fields.cjs"), "utf8")}\nwindow.markdownInteractMermaidFields = module.exports; })();`);
   }
   mermaidScripts += script(fs.readFileSync(path.join(__dirname, "mermaid-browser.js"), "utf8"));
 
@@ -190,18 +191,18 @@ body.preview-container {
   font-size: 16px !important;
   line-height: 1.6 !important;
 }
-body.preview-container.crossnote-browser-layout {
+body.preview-container.markdown-interact-browser-layout {
   width: 100% !important;
   max-width: 1040px !important;
   margin: 0 auto !important;
   padding: 40px 48px 72px !important;
 }
-body.preview-container.crossnote-browser-layout img,
-body.preview-container.crossnote-browser-layout p.plantuml {
+body.preview-container.markdown-interact-browser-layout img,
+body.preview-container.markdown-interact-browser-layout p.plantuml {
   max-width: none !important;
   overflow: visible !important;
 }
-.crossnote-floating-toc {
+.markdown-interact-floating-toc {
   position: fixed;
   top: 16px;
   z-index: 1000;
@@ -222,7 +223,7 @@ body.preview-container.crossnote-browser-layout p.plantuml {
   box-shadow: 0 4px 18px rgba(31, 35, 40, 0.12);
   backdrop-filter: blur(8px);
 }
-.crossnote-floating-toc:not([open]) {
+.markdown-interact-floating-toc:not([open]) {
   width: max-content !important;
   height: auto !important;
   min-width: 0;
@@ -230,7 +231,7 @@ body.preview-container.crossnote-browser-layout p.plantuml {
   overflow: hidden;
   resize: none;
 }
-.crossnote-floating-toc > summary {
+.markdown-interact-floating-toc > summary {
   position: sticky;
   top: -10px;
   display: block;
@@ -241,19 +242,19 @@ body.preview-container.crossnote-browser-layout p.plantuml {
   background: rgba(255,255,255,.98);
   font-weight: 600;
 }
-.crossnote-toc-drag {
+.markdown-interact-toc-drag {
   display: inline-block;
   margin-right: 6px;
   cursor: move;
   user-select: none;
   touch-action: none;
 }
-.crossnote-floating-toc nav {
+.markdown-interact-floating-toc nav {
   margin-top: 6px;
   font-size: 13px;
   line-height: 1.4;
 }
-.crossnote-floating-toc .md-toc {
+.markdown-interact-floating-toc .md-toc {
   margin: 0 !important;
 }
 .md-toc details {
@@ -273,11 +274,11 @@ body.preview-container.crossnote-browser-layout p.plantuml {
   display: block;
   list-style: none;
 }
-.crossnote-floating-toc > summary::-webkit-details-marker,
+.markdown-interact-floating-toc > summary::-webkit-details-marker,
 .md-toc summary.md-toc-link-wrapper::-webkit-details-marker {
   display: none;
 }
-.crossnote-floating-toc > summary::before,
+.markdown-interact-floating-toc > summary::before,
 .md-toc details > summary.md-toc-link-wrapper::before {
   position: absolute;
   top: 50%;
@@ -298,10 +299,10 @@ body.preview-container.crossnote-browser-layout p.plantuml {
   transform-origin: center;
   transition: transform 120ms ease;
 }
-.crossnote-floating-toc > summary::before {
+.markdown-interact-floating-toc > summary::before {
   color: #24292f;
 }
-.crossnote-floating-toc[open] > summary::before,
+.markdown-interact-floating-toc[open] > summary::before,
 .md-toc details[open] > summary.md-toc-link-wrapper::before {
   transform: rotate(90deg);
 }
@@ -312,8 +313,8 @@ body.preview-container.crossnote-browser-layout p.plantuml {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.crossnote-floating-toc .md-toc-link.active { color: #cf222e !important; font-weight: 600; }
-.crossnote-copy-svg { float: right; margin: 4px; padding: 3px 8px; cursor: pointer; border: 1px solid #d0d7de; border-radius: 5px; background: transparent; color: inherit; }
+.markdown-interact-floating-toc .md-toc-link.active { color: #cf222e !important; font-weight: 600; }
+.markdown-interact-copy-svg { float: right; margin: 4px; padding: 3px 8px; cursor: pointer; border: 1px solid #d0d7de; border-radius: 5px; background: transparent; color: inherit; }
 .md-toc .md-toc-link-wrapper[data-level="0"] { margin-left: 0 !important; }
 .md-toc .md-toc-link-wrapper[data-level="1"] { margin-left: 12px !important; }
 .md-toc .md-toc-link-wrapper[data-level="2"] { margin-left: 28px !important; }
@@ -347,7 +348,7 @@ p.plantuml svg {
 }
 @media (max-width: 700px) {
   body.preview-container { padding: 16px 16px 32px !important; }
-  body.preview-container.crossnote-browser-layout {
+  body.preview-container.markdown-interact-browser-layout {
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
@@ -359,16 +360,16 @@ p.plantuml svg {
 
 function browserUiScript() {
   return `(() => {
-    if (window.__crossnoteTocUi) return;
-    window.__crossnoteTocUi = true;
-    const toc = document.querySelector('.crossnote-floating-toc');
+    if (window.__markdownInteractTocUi) return;
+    window.__markdownInteractTocUi = true;
+    const toc = document.querySelector('.markdown-interact-floating-toc');
     if (!toc) return;
-    const storageKey = 'crossnote-toc-layout:' + location.pathname;
+    const storageKey = 'markdown-interact-toc-layout:' + location.pathname;
     const summary = toc.querySelector(':scope > summary');
-    let handle = summary.querySelector('.crossnote-toc-drag');
+    let handle = summary.querySelector('.markdown-interact-toc-drag');
     if (!handle) {
       handle = document.createElement('span');
-      handle.className = 'crossnote-toc-drag';
+      handle.className = 'markdown-interact-toc-drag';
       handle.textContent = '⠿';
       handle.title = '拖动目录';
       summary.prepend(handle);
@@ -390,7 +391,7 @@ function browserUiScript() {
       toc.style.left = x + 'px';
       toc.style.top = y + 'px';
     };
-    window.crossnoteApplyTocLayout = applyLayout;
+    window.markdownInteractApplyTocLayout = applyLayout;
     const captureLayout = () => {
       const rect = toc.getBoundingClientRect();
       // A collapsed drag updates position while retaining the expanded size.
@@ -406,7 +407,7 @@ function browserUiScript() {
     else captureLayout();
     const emitLayout = () => {
       captureLayout();
-      window.dispatchEvent(new CustomEvent('crossnote-toc-layout', {detail: expandedLayout}));
+      window.dispatchEvent(new CustomEvent('markdown-interact-toc-layout', {detail: expandedLayout}));
     };
     let dragging = false, dx = 0, dy = 0;
     handle.addEventListener('pointerdown', event => {
@@ -498,7 +499,7 @@ input.on("line", (line) => {
     let request;
     try {
       request = JSON.parse(line);
-      if (shuttingDown) throw new Error('Crossnote runtime is shutting down');
+      if (shuttingDown) throw new Error('Markdown Interact runtime is shutting down');
       writeResponse(await handleRequest(request));
     } catch (error) {
       writeResponse({

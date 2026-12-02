@@ -10,9 +10,9 @@ function cancelPdfExports() { for (const controller of activeExports) controller
 async function exportPdf({ html, chrome, output, cache }, puppeteer) {
   const id = randomUUID();
   await fs.mkdir(cache, { recursive: true });
-  const htmlFile = path.join(cache, `crossnote-${id}.html`);
+  const htmlFile = path.join(cache, `markdown-interact-${id}.html`);
   // Keep the temporary PDF on the destination volume so delivery is atomic.
-  const pdfFile = path.join(path.dirname(output), `.crossnote-${id}.pdf`);
+  const pdfFile = path.join(path.dirname(output), `.markdown-interact-${id}.pdf`);
   let browser, watchdog, failure;
   const controller = new AbortController(); activeExports.add(controller);
   let onAbort;
@@ -34,8 +34,8 @@ async function exportPdf({ html, chrome, output, cache }, puppeteer) {
     const work = (async () => {
       const page = await browser.newPage();
       await page.goto(pathToFileURL(htmlFile).href, { waitUntil: 'domcontentloaded', timeout: 15000 });
-      await page.waitForFunction(() => ['success', 'error'].includes(window.crossnoteRenderState?.status), { timeout: 60000 });
-      const state = await page.evaluate(() => window.crossnoteRenderState);
+      await page.waitForFunction(() => ['success', 'error'].includes(window.markdownInteractRenderState?.status), { timeout: 60000 });
+      const state = await page.evaluate(() => window.markdownInteractRenderState);
       if (state.status !== 'success') throw new Error('Document rendering failed: ' + [...state.diagrams, ...state.resources || []].filter(d => d.error).map(d => d.error).join('; '));
       await page.pdf({ path: pdfFile, format: 'A4', printBackground: true, preferCSSPageSize: true, timeout: 30000 });
       const data = await fs.readFile(pdfFile);

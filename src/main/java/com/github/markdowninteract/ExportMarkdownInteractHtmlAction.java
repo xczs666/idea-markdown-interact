@@ -1,4 +1,4 @@
-package com.github.crossnotepreview;
+package com.github.markdowninteract;
 
 import com.intellij.ide.BrowserUtil;
 import com.intellij.notification.NotificationGroupManager;
@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public final class ExportCrossnoteHtmlAction extends AnAction {
+public final class ExportMarkdownInteractHtmlAction extends AnAction {
     @Override public void update(@NotNull AnActionEvent event) { event.getPresentation().setEnabledAndVisible(isMarkdown(event.getData(CommonDataKeys.VIRTUAL_FILE))); }
     @Override public @NotNull ActionUpdateThread getActionUpdateThread() { return ActionUpdateThread.BGT; }
 
@@ -27,7 +27,7 @@ public final class ExportCrossnoteHtmlAction extends AnAction {
         if (!isMarkdown(file)) return;
         String content = content(event, file);
         if (content == null) return;
-        CrossnoteRuntimeService.getInstance().renderForBrowser(file.getPath(), content).whenComplete((html, error) -> {
+        MarkdownInteractRuntimeService.getInstance().renderForBrowser(file.getPath(), content).whenComplete((html, error) -> {
             if (error != null) { notifyError(error); return; }
             try {
                 Path input = Path.of(file.getPath());
@@ -53,7 +53,7 @@ public final class ExportCrossnoteHtmlAction extends AnAction {
     static void notifyError(Throwable error) {
         while (error.getCause() != null) error = error.getCause();
         String message = error.getMessage() == null ? error.toString() : error.getMessage();
-        ApplicationManager.getApplication().invokeLater(() -> NotificationGroupManager.getInstance().getNotificationGroup("Crossnote Preview")
+        ApplicationManager.getApplication().invokeLater(() -> NotificationGroupManager.getInstance().getNotificationGroup("Markdown Interact")
             .createNotification("Markdown Interact export failed", message, NotificationType.ERROR).notify(null));
     }
 }

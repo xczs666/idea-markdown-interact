@@ -11,8 +11,8 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.18.1"
 }
 
-group = "com.github.crossnotepreview"
-version = "0.1.8"
+group = "com.github.markdowninteract"
+version = "0.1.9"
 
 // Keep plugin artifacts independent of the repository and Gradle project name.
 val pluginArtifactName = "markdown-interact"
@@ -143,9 +143,10 @@ tasks {
         inputs.property("integrity", mermaidIntegrity)
         inputs.property("zenumlIntegrity", zenumlIntegrity)
         inputs.property("zenumlCoreIntegrity", zenumlCoreIntegrity)
-        inputs.property("resourceLayout", 2)
+        inputs.property("resourceLayout", 3)
         outputs.dir(mermaidResourcesDir)
         doLast {
+            delete(mermaidResourcesDir)
             val archive = layout.buildDirectory.file("downloads/mermaid-$mermaidVersion.tgz").get().asFile
             archive.parentFile.mkdirs()
             if (!archive.exists()) {
@@ -164,7 +165,7 @@ tasks {
             copy {
                 from(tarTree(resources.gzip(archive))) {
                     include("package/dist/mermaid.min.js", "package/LICENSE", "package/THIRD_PARTY_NOTICES")
-                    eachFile { path = "crossnote/" + when (name) {
+                    eachFile { path = "markdown-interact/" + when (name) {
                         "LICENSE" -> "MERMAID_LICENSE"
                         "THIRD_PARTY_NOTICES" -> "MERMAID_THIRD_PARTY_NOTICES"
                         else -> name
@@ -192,7 +193,7 @@ tasks {
                 copy {
                     from(tarTree(resources.gzip(vendor))) {
                         include("package/dist/mermaid-zenuml.js", "package/LICENSE")
-                        eachFile { path = "crossnote/" + if (this.name == "LICENSE") vendorLicense else this.name }
+                        eachFile { path = "markdown-interact/" + if (this.name == "LICENSE") vendorLicense else this.name }
                         includeEmptyDirs = false
                     }
                     into(mermaidResourcesDir)
@@ -307,8 +308,8 @@ tasks {
         dependsOn(prepareMermaidResources)
         from(mermaidResourcesDir)
         dependsOn(bundledRuntimeArchive, generateBundledRuntimeProperties)
-        from(bundledRuntimeArchive.flatMap { it.archiveFile }) { into("crossnote") }
-        from(bundledRuntimeProperties) { into("crossnote") }
+        from(bundledRuntimeArchive.flatMap { it.archiveFile }) { into("markdown-interact") }
+        from(bundledRuntimeProperties) { into("markdown-interact") }
         from("LICENSE") { into("META-INF") }
         from("THIRD_PARTY_NOTICES.md") {
             into("META-INF")

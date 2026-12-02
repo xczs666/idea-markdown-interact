@@ -14,9 +14,9 @@
     }
   });
   const version = '12.4.0';
-  const fields = window.crossnoteMermaidFields;
+  const fields = window.markdownInteractMermaidFields;
   const config = { startOnLoad: false, securityLevel: 'strict', theme: 'default',
-    deterministicIds: true, deterministicIDSeed: 'crossnote', suppressErrorRendering: true,
+    deterministicIds: true, deterministicIDSeed: 'markdown-interact', suppressErrorRendering: true,
     maxTextSize: 200000, secure: ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering'] };
   const databases = {
     'flowchart-v2': ['vertices', 'edges', 'classes', 'subGraphs', 'tooltips', 'direction'],
@@ -98,7 +98,7 @@
       // Entity content is independent of computed box positions and dimensions.
       data.content = canonical(state.boxes.map(box => ({ text: box.text })));
     }
-    if (diagram.type === 'zenuml') data.zenuml = window.crossnoteZenumlModel(code);
+    if (diagram.type === 'zenuml') data.zenuml = window.markdownInteractZenumlModel(code);
     data.title = db.getDiagramTitle?.() ?? db.getTitle?.() ?? db.getCommonDb?.().getDiagramTitle?.() ?? '';
     data.frontmatterTitle = /^(?:---[ \t]*\r?\n)([\s\S]*?)\r?\n---/.exec(code)?.[1].match(/^title:\s*(.*)$/m)?.[1] ?? '';
     data.configuration = canonical(parsedConfig);
@@ -123,15 +123,15 @@
       const groups = [...element.querySelectorAll(selector)];
       if (groups.length !== nodes.length) throw new Error('The pinned Treemap renderer changed its node structure');
       groups.forEach((group, i) => [...group.querySelectorAll('text')].forEach((label, field) => {
-        label.dataset.crossnoteTreeOrder = nodes[i].order * 2 + field;
+        label.dataset.markdownInteractTreeOrder = nodes[i].order * 2 + field;
         // Section headers can be shortened to "...". Preserve the semantic
         // name behind that exact tree node instead of editing a visible prefix.
-        if (label.matches('.treemapSectionLabel, .treemapLabel')) label.dataset.crossnoteFullLabel = nodes[i].name;
+        if (label.matches('.treemapSectionLabel, .treemapLabel')) label.dataset.markdownInteractFullLabel = nodes[i].name;
       }));
     }
     return element.outerHTML;
   }
-  async function render(code, id = 'crossnote-mermaid-probe') {
+  async function render(code, id = 'markdown-interact-mermaid-probe') {
     await vendorReady;
     // GitGraph generates IDs using Math.random. Reset only inside this serialized
     // operation and restore immediately, including parser failures.
@@ -200,7 +200,7 @@
     return { readOnly: true, reason: reason + '，没有独立的文字源码字段，无法直接修改。', from: first?.index ?? 0,
       to: last ? last.index + last[0].length : code.split('\n')[0].length };
   }
-  if (fields) window.crossnoteMermaid = Object.freeze({
+  if (fields) window.markdownInteractMermaid = Object.freeze({
     labels: svg => fields ? fields.mermaidLabelNodes(svg) : [...svg.querySelectorAll('text, foreignObject')],
     map: (id, index) => serial(async () => {
       const baseline = baselines.get(id);
@@ -210,7 +210,7 @@
       const node = fields.mermaidLabelNodes(new DOMParser().parseFromString(baseline.svg, 'text/html').querySelector('svg'))[index];
       // These exact DOM roles always represent calculated output, even when
       // their text happens to equal a writable label elsewhere in the diagram.
-      if (node?.matches('.treemapSectionValue, .packetByte, .sequenceNumber, .seq-number, .slice, .crossnote-sankey-value')) {
+      if (node?.matches('.treemapSectionValue, .packetByte, .sequenceNumber, .seq-number, .slice, .markdown-interact-sankey-value')) {
         const automatic = generated(baseline, text, index); if (automatic) return automatic;
       }
       let target;
@@ -232,8 +232,8 @@
     })
   });
   const state = { status: 'pending', diagrams: [], resources: [] };
-  window.crossnoteRenderState = state;
-  window.crossnoteReady = (async () => {
+  window.markdownInteractRenderState = state;
+  window.markdownInteractReady = (async () => {
     state.status = 'rendering';
     const elements = [...document.querySelectorAll('div.mermaid')];
     for (let i = 0; i < elements.length; i++) {
@@ -243,18 +243,18 @@
       try {
         if (rendererTimedOut) throw new Error('Mermaid renderer is unavailable after a rendering timeout');
         let timer;
-        const result = await Promise.race([serial(() => render(code, 'crossnote-mermaid-' + i)),
+        const result = await Promise.race([serial(() => render(code, 'markdown-interact-mermaid-' + i)),
           new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Mermaid rendering timed out')), 30000); })]).finally(() => clearTimeout(timer));
         if (!alive) return state;
         element.innerHTML = result.svg;
-        element.classList.add('crossnote-mermaid');
-        if (element.dataset.crossnoteDiagram) baselines.set(element.dataset.crossnoteDiagram, { ...result, code });
+        element.classList.add('markdown-interact-mermaid');
+        if (element.dataset.markdownInteractDiagram) baselines.set(element.dataset.markdownInteractDiagram, { ...result, code });
         element.dataset.renderStatus = entry.status = 'success';
       } catch (error) {
         if (!alive) return state;
         if (/timed out/.test(error.message)) rendererTimedOut = true;
         element.textContent = 'Mermaid: ' + error.message;
-        element.classList.add('crossnote-diagram-error');
+        element.classList.add('markdown-interact-diagram-error');
         element.dataset.renderStatus = entry.status = /timed out/.test(error.message) ? 'timeout' : 'error';
         entry.error = error.message;
       }
@@ -291,7 +291,7 @@
     ]);
     if (!alive) return state;
     state.status = [...state.diagrams, ...state.resources].every(d => d.status === 'success') ? 'success' : 'error';
-    dispatchEvent(new CustomEvent('crossnote-ready', { detail: state }));
+    dispatchEvent(new CustomEvent('markdown-interact-ready', { detail: state }));
     return state;
   })();
 })();

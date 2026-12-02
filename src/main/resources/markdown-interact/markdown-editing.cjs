@@ -58,7 +58,7 @@ function createMarkdownEditor() {
   function install(md) {
     if (installed.has(md)) return;
     installed.add(md);
-    md.core.ruler.push("crossnote_text_editing", state => {
+    md.core.ruler.push("markdown_interact_text_editing", state => {
       const snapshot = contexts.get(md);
       if (!snapshot) return;
       const verified = verifiedLines(snapshot.content, state.src);
@@ -82,7 +82,7 @@ function createMarkdownEditor() {
         if (token.type === "table_open") {
           tableDepth++;
           const id = bind(token.map);
-          if (id) token.attrSet("data-crossnote-markdown", id);
+          if (id) token.attrSet("data-markdown-interact-markdown", id);
         } else if (token.type === "table_close") tableDepth--;
         else if (token.type === "inline" && !tableDepth && token.children?.length
             && ["paragraph_open", "heading_open"].includes(state.tokens[i - 1]?.type)
@@ -90,24 +90,24 @@ function createMarkdownEditor() {
           const id = bind(token.map);
           if (!id) continue;
           const opening = new state.Token("html_inline", "", 0), closing = new state.Token("html_inline", "", 0);
-          opening.content = `<span data-crossnote-markdown="${id}">`;
+          opening.content = `<span data-markdown-interact-markdown="${id}">`;
           closing.content = "</span>";
           token.children.unshift(opening); token.children.push(closing);
         } else if (["fence", "code_block"].includes(token.type)
             && !/^(?:plantuml|puml|mermaid|wavedrom|bit-?field|graphviz|viz|dot|vega(?:-lite)?|wsd|d2|tikz)\b/i.test(token.info.trim())) {
           const id = bind(token.map);
-          if (id) token.meta = { ...token.meta, crossnoteText: id, crossnoteLine: token.map[0] + 1 };
+          if (id) token.meta = { ...token.meta, markdownInteractText: id, markdownInteractLine: token.map[0] + 1 };
         }
       }
     });
     for (const type of ["fence", "code_block"]) {
       const render = md.renderer.rules[type];
       md.renderer.rules[type] = (tokens, index, ...args) => {
-        const html = render(tokens, index, ...args), id = tokens[index].meta?.crossnoteText;
+        const html = render(tokens, index, ...args), id = tokens[index].meta?.markdownInteractText;
         if (!id) return html;
         const line = /\bdata-source-line="/.test(html.slice(0, html.indexOf(">"))) ? ""
-          : ` data-source-line="${tokens[index].meta.crossnoteLine}"`;
-        return html.replace(/<pre\b/, `<pre data-crossnote-markdown="${id}"${line}`);
+          : ` data-source-line="${tokens[index].meta.markdownInteractLine}"`;
+        return html.replace(/<pre\b/, `<pre data-markdown-interact-markdown="${id}"${line}`);
       };
     }
   }

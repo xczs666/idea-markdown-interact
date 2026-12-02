@@ -4,24 +4,24 @@
     const header = /^\s*zenuml\b/m.exec(code);
     if (!header) throw new Error('Missing ZenUML declaration');
     const from = header.index + header[0].length, body = code.slice(from);
-    const root = window.crossnoteZenumlParse(body);
+    const root = window.markdownInteractZenumlParse(body);
     if (!root || root.parser._syntaxErrors) throw new Error('ZenUML rejected the proposed source');
     return { body, from, root, names: root.parser.ruleNames };
   }
-  window.crossnoteZenumlModel = code => {
+  window.markdownInteractZenumlModel = code => {
     const parsed = parse(code);
     function visit(node) {
       if (node.symbol) return { type: node.symbol.type, value: node.symbol.text };
       return { rule: parsed.names[node.ruleIndex], children: (node.children || []).map(visit) };
     }
-    const scene = window.crossnoteZenumlScene(parsed.body);
+    const scene = window.markdownInteractZenumlScene(parsed.body);
     if (!scene) throw new Error('ZenUML did not produce a scene');
     return { tree: visit(parsed.root),
       hidden: parsed.root.parser.getTokenStream().tokens.filter(token => token.channel > 0).map(token => ({ type: token.type, value: token.text })),
       participants: scene.participants.map(({ name, label, isStarter, showBottom }) => ({ name, label, isStarter, showBottom })),
       counts: Object.fromEntries(['messages', 'selfCalls', 'creations', 'fragments', 'dividers', 'returns', 'comments', 'groups'].map(key => [key, scene[key].length])) };
   };
-  window.crossnoteZenumlSourceRanges = (code, value) => {
+  window.markdownInteractZenumlSourceRanges = (code, value) => {
     const parsed = parse(code), ranges = [];
     const add = child => {
       if (!child?.start || !child?.stop) return;
@@ -42,7 +42,7 @@
     visit(parsed.root);
     return ranges.length ? ranges : undefined;
   };
-  window.crossnoteZenumlFieldRanges = code => {
+  window.markdownInteractZenumlFieldRanges = code => {
     const parsed = parse(code), ranges = [];
     function visit(node) {
       if (node.start && node.stop && node.start.start >= 0 && node.stop.stop >= node.start.start) {
@@ -53,7 +53,7 @@
     visit(parsed.root);
     return ranges;
   };
-  window.crossnoteZenumlCompositeFields = (code, caption) => {
+  window.markdownInteractZenumlCompositeFields = (code, caption) => {
     const parsed = parse(code), creations = [], references = [];
     const range = node => {
       let from = parsed.from + node.start.start, to = parsed.from + node.stop.stop + 1;

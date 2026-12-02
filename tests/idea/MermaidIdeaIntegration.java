@@ -1,6 +1,6 @@
-package com.github.crossnotepreview.tests;
+package com.github.markdowninteract.tests;
 
-import com.github.crossnotepreview.CrossnoteHtmlPanelProvider;
+import com.github.markdowninteract.MarkdownInteractHtmlPanelProvider;
 import com.google.gson.*;
 import com.intellij.openapi.application.*;
 import com.intellij.openapi.command.WriteCommandAction;
@@ -36,7 +36,7 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
     private Path root;
 
     @Override public void runActivity(@NotNull Project project) {
-        String output = System.getProperty("crossnote.integration.directory");
+        String output = System.getProperty("markdowninteract.integration.directory");
         if (output == null) return;
         this.project = project; root = Path.of(output);
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
@@ -57,7 +57,7 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
     private void run() throws Exception {
         VirtualFile all = file("all.md");
         edt(() -> {
-            panel = new CrossnoteHtmlPanelProvider().createHtmlPanel(project, all);
+            panel = new MarkdownInteractHtmlPanelProvider().createHtmlPanel(project, all);
             try { var field = panel.getClass().getDeclaredField("browser"); field.setAccessible(true); browser = (JBCefBrowser) field.get(panel); }
             catch (Exception error) { throw new RuntimeException(error); }
             query = JBCefJSQuery.create(browser);
@@ -72,8 +72,8 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
         });
         log("WAITING_FOR_FOREGROUND", "Bring the isolated Markdown Interact integration window to the foreground if macOS did not activate it");
         waitUntil(() -> onEdt(() -> java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow() != null), 120000, "Test application foreground activation");
-        waitJs("window.__crossnoteIdeaBridge && document.body.innerText.includes('Integration All') && window.crossnoteRenderState?.status !== 'rendering'", 120000);
-        JsonObject status = js("({state:window.crossnoteRenderState,ua:navigator.userAgent,url:location.href})");
+        waitJs("window.__markdownInteractIdeaBridge && document.body.innerText.includes('Integration All') && window.markdownInteractRenderState?.status !== 'rendering'", 120000);
+        JsonObject status = js("({state:window.markdownInteractRenderState,ua:navigator.userAgent,url:location.href})");
         log("ENVIRONMENT", status.toString());
         check(status.getAsJsonObject("state").get("status").getAsString().equals("success"), "Every diagram must render in the IDEA browser");
         log("PASS", "All registered Mermaid types rendered in IDEA");
@@ -82,40 +82,40 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
         VirtualFile edit = file("edit.md");
         Document document = ReadAction.compute(() -> FileDocumentManager.getInstance().getDocument(edit));
         edt(() -> { FileEditorManager.getInstance(project).openTextEditor(new OpenFileDescriptor(project, edit), true); panel.setHtml("", 0, edit.toNioPath()); });
-        waitJs("window.__crossnoteIdeaBridge && document.body.innerText.includes('Integration Edit')", 30000);
+        waitJs("window.__markdownInteractIdeaBridge && document.body.innerText.includes('Integration Edit')", 30000);
         click("A", false);
         waitUntil(() -> onEdt(() -> { Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor(); return editor != null && "A".equals(editor.getSelectionModel().getSelectedText()); }), 15000, "Source selection");
         check(onEdt(() -> FileEditorManager.getInstance(project).getSelectedTextEditor().getCaretModel().getOffset()) == initial.indexOf("A -->"), "Caret must be at the exact source field");
         log("PASS", "Single click selected the exact source and placed the caret");
-        js("(()=>{document.querySelector('.crossnote-mermaid').scrollIntoView({block:'center'});return true})()");
+        js("(()=>{document.querySelector('.markdown-interact-mermaid').scrollIntoView({block:'center'});return true})()");
         waitJs("scrollY > 0", 10000);
-        click("审批", true); waitJs("document.querySelector('.crossnote-label-editor textarea')?.readOnly === false", 15000);
+        click("审批", true); waitJs("document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false", 15000);
         int beforeScroll = js("({top:Math.round(scrollY)})").get("top").getAsInt();
-        js("(()=>{document.querySelector('.crossnote-label-editor textarea').value='通过';document.querySelector('.crossnote-label-editor button').click();return true})()");
+        js("(()=>{document.querySelector('.markdown-interact-label-editor textarea').value='通过';document.querySelector('.markdown-interact-label-editor button').click();return true})()");
         waitUntil(() -> ReadAction.compute(() -> document.getText().contains("通过")), 15000, "Explicit label edit");
-        waitJs("!document.querySelector('.crossnote-label-editor') && document.querySelector('.crossnote-mermaid')?.textContent.includes('通过')", 15000);
+        waitJs("!document.querySelector('.markdown-interact-label-editor') && document.querySelector('.markdown-interact-mermaid')?.textContent.includes('通过')", 15000);
         check(ReadAction.compute(document::getText).equals(initial.replace("审批", "通过")), "Only the explicit display name may change");
         log("PASS", "Explicit display name editing preserved the identifier");
-        waitJs("window.__crossnoteIdeaBridge && Math.abs(scrollY-" + beforeScroll + ") <= 2", 10000);
+        waitJs("window.__markdownInteractIdeaBridge && Math.abs(scrollY-" + beforeScroll + ") <= 2", 10000);
         log("PASS", "Preview scrolling was restored after an edit and page replacement");
         String beforeRename = ReadAction.compute(document::getText);
-        click("A", true); waitJs("document.querySelector('.crossnote-label-editor textarea')?.readOnly === false", 15000);
-        js("(()=>{document.querySelector('.crossnote-label-editor textarea').value='Request';document.querySelector('.crossnote-label-editor button').click();return true})()");
+        click("A", true); waitJs("document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false", 15000);
+        js("(()=>{document.querySelector('.markdown-interact-label-editor textarea').value='Request';document.querySelector('.markdown-interact-label-editor button').click();return true})()");
         String renamed = beforeRename.replace(" A ", " Request ").replace("--> A", "--> Request");
         waitUntil(() -> ReadAction.compute(document::getText).equals(renamed), 15000, "Linked identifier edit");
-        waitJs("!document.querySelector('.crossnote-label-editor')", 15000);
+        waitJs("!document.querySelector('.markdown-interact-label-editor')", 15000);
         edt(() -> UndoManager.getInstance(project).undo(FileEditorManager.getInstance(project).getSelectedEditor(edit)));
         check(ReadAction.compute(document::getText).equals(beforeRename), "One undo must restore all linked replacements");
         edt(() -> UndoManager.getInstance(project).redo(FileEditorManager.getInstance(project).getSelectedEditor(edit)));
         check(ReadAction.compute(document::getText).equals(renamed), "One redo must reapply all linked replacements");
         log("PASS", "Linked rename used one IDEA undo/redo operation");
-        waitJs("window.__crossnoteIdeaBridge && document.querySelector('.crossnote-mermaid')?.textContent.includes('Request')", 15000);
-        click("通过", true); waitJs("document.querySelector('.crossnote-label-editor textarea')?.readOnly === false", 15000);
+        waitJs("window.__markdownInteractIdeaBridge && document.querySelector('.markdown-interact-mermaid')?.textContent.includes('Request')", 15000);
+        click("通过", true); waitJs("document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false", 15000);
         edt(() -> WriteCommandAction.runWriteCommandAction(project, () -> document.insertString(document.getTextLength(), "\nExternal change\n")));
-        js("(()=>{document.querySelector('.crossnote-label-editor textarea').value='Rejected draft';document.querySelector('.crossnote-label-editor button').click();return true})()");
-        waitJs("document.querySelector('.crossnote-label-message')?.textContent.includes('Source changed')", 15000);
+        js("(()=>{document.querySelector('.markdown-interact-label-editor textarea').value='Rejected draft';document.querySelector('.markdown-interact-label-editor button').click();return true})()");
+        waitJs("document.querySelector('.markdown-interact-label-message')?.textContent.includes('Source changed')", 15000);
         check(ReadAction.compute(document::getText).equals(renamed + "\nExternal change\n"), "Conflicting edit must not partially write");
-        check(js("({draft:document.querySelector('.crossnote-label-editor textarea').value})").get("draft").getAsString().equals("Rejected draft"), "Conflicting edit must retain the draft");
+        check(js("({draft:document.querySelector('.markdown-interact-label-editor textarea').value})").get("draft").getAsString().equals("Rejected draft"), "Conflicting edit must retain the draft");
         // A synthetic DOM click does not activate the macOS application as a
         // physical click would. Restore that precondition for the focus check.
         edt(() -> {
@@ -123,8 +123,8 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
             if (frame != null) frame.toFront();
             if (java.awt.Desktop.isDesktopSupported()) java.awt.Desktop.getDesktop().requestForeground(true);
         });
-        js("(()=>{[...document.querySelectorAll('.crossnote-label-editor button')].find(b=>b.textContent==='定位源码').click();return true})()");
-        waitJs("!document.querySelector('.crossnote-label-editor')", 10000);
+        js("(()=>{[...document.querySelectorAll('.markdown-interact-label-editor button')].find(b=>b.textContent==='定位源码').click();return true})()");
+        waitJs("!document.querySelector('.markdown-interact-label-editor')", 10000);
         waitUntil(() -> onEdt(() -> "通过".equals(FileEditorManager.getInstance(project).getSelectedTextEditor().getSelectionModel().getSelectedText())), 10000, "Source button navigation");
         log("FOCUS", onEdt(() -> "Owner=" + java.util.Optional.ofNullable(java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()).map(owner -> owner.getClass().getName()).orElse("none")
             + "; source showing=" + FileEditorManager.getInstance(project).getSelectedTextEditor().getContentComponent().isShowing()));
@@ -156,7 +156,7 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
         Editor editor = onEdt(() -> FileEditorManager.getInstance(project).openTextEditor(new OpenFileDescriptor(project, file, 0), true));
         edt(() -> panel.setHtml("", 0, file.toNioPath()));
         String selector = "[...document.querySelectorAll('p.plantuml svg text')].find(n=>n.textContent.trim()===" + JSON.toJson(label) + ")";
-        waitJs("window.__crossnoteIdeaBridge && !!(" + selector + ")", 30000);
+        waitJs("window.__markdownInteractIdeaBridge && !!(" + selector + ")", 30000);
         js("(()=>{(" + selector + ").scrollIntoView({block:'center'});return true})()");
         Thread.sleep(750);
         int before = js("({top:Math.round(scrollY)})").get("top").getAsInt();
@@ -193,7 +193,7 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
         if (result == null) throw new Exception("Missing test file: " + name); return result;
     }
     private void click(String text, boolean doubleClick) throws Exception {
-        js("(()=>{const label=window.crossnoteMermaid.labels(document.querySelector('.crossnote-mermaid svg')).find(n=>n.textContent.trim()===" + JSON.toJson(text) + ");if(!label)throw new Error('Missing label');label.dispatchEvent(new MouseEvent('" + (doubleClick ? "dblclick" : "click") + "',{bubbles:true,detail:" + (doubleClick ? 2 : 1) + "}));return true})()");
+        js("(()=>{const label=window.markdownInteractMermaid.labels(document.querySelector('.markdown-interact-mermaid svg')).find(n=>n.textContent.trim()===" + JSON.toJson(text) + ");if(!label)throw new Error('Missing label');label.dispatchEvent(new MouseEvent('" + (doubleClick ? "dblclick" : "click") + "',{bubbles:true,detail:" + (doubleClick ? 2 : 1) + "}));return true})()");
     }
     private void waitJs(String condition, int timeout) throws Exception {
         long end = System.currentTimeMillis() + timeout;
@@ -202,7 +202,7 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
             catch (TimeoutException ignored) { }
             Thread.sleep(100);
         }
-        JsonObject state = js("({message:document.querySelector('.crossnote-label-message')?.textContent,render:window.crossnoteRenderState?.status,editor:!!document.querySelector('.crossnote-label-editor'),body:document.body.innerText.slice(-500)})");
+        JsonObject state = js("({message:document.querySelector('.markdown-interact-label-message')?.textContent,render:window.markdownInteractRenderState?.status,editor:!!document.querySelector('.markdown-interact-label-editor'),body:document.body.innerText.slice(-500)})");
         throw new Exception("Timed out: " + condition + "; state=" + state);
     }
     private JsonObject js(String expression) throws Exception { return js(expression, 30000); }

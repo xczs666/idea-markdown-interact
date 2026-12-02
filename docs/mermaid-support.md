@@ -133,8 +133,8 @@ Upstream boundaries in the pinned version:
 
 ## Completion, export and cleanup
 
-`crossnoteReady` resolves after all diagrams, images and fonts settle.
-`crossnoteRenderState` distinguishes per-diagram rendering, success, error and
+`markdownInteractReady` resolves after all diagrams, images and fonts settle.
+`markdownInteractRenderState` distinguishes per-diagram rendering, success, error and
 timeout. One graph's syntax error leaves other graphs usable. A stalled render
 times out and prevents further jobs from queueing behind it. Page disposal
 invalidates mappings and discards late render output.
@@ -159,13 +159,13 @@ Use the architecture generated on this machine (`arm64` below, or `x64`):
 ```sh
 export CROSSNOTE_MODULE_PATH="$PWD/build/generated/bundled-runtime/arm64/npm/node_modules/crossnote"
 export PLANTUML_JAR="$PWD/build/generated/bundled-runtime/arm64/plantuml/plantuml-1.2026.6.jar"
-export MERMAID_ASSET_PATH="$PWD/build/generated/mermaid-resources/crossnote/mermaid.min.js"
-export ZENUML_ASSET_PATH="$PWD/build/generated/mermaid-resources/crossnote/mermaid-zenuml.js"
+export MERMAID_ASSET_PATH="$PWD/build/generated/mermaid-resources/markdown-interact/mermaid.min.js"
+export ZENUML_ASSET_PATH="$PWD/build/generated/mermaid-resources/markdown-interact/mermaid-zenuml.js"
 node --test tests/mermaid-editing.test.cjs tests/mermaid-integration.test.cjs \
   tests/mermaid-lifecycle.test.cjs tests/plantuml-editing.test.cjs tests/source-edit-plan.test.cjs
 ```
 
-`CROSSNOTE_PREVIEW_TEST_BROWSER` overrides the default macOS Google Chrome
+`MARKDOWN_INTERACT_TEST_BROWSER` overrides the default macOS Google Chrome
 executable. These tests use temporary documents and isolated headless browsers.
 Run the same command with Node 18 to verify the declared runtime baseline.
 
@@ -259,3 +259,16 @@ name. Managed runtime, browser output and PDF cache paths now share
 resources into the new location on first use; custom paths and previous cache
 directories are preserved. Temporary preview URLs and the error-banner selector
 also use the plugin name. Persistent upgrade identities remain unchanged.
+
+## New plugin identity in 0.1.9
+
+The initial Marketplace entry was removed before publication. Version 0.1.9 uses
+`com.github.markdowninteract` for a fresh listing. Java packages and classes,
+action/configurable/notification IDs, saved settings and plugin-owned resource,
+browser-protocol and CSS names now use Markdown Interact. Earlier local builds
+require a fresh installation, runtime-setting entry and preview-provider selection;
+the stable-identity upgrade behavior described for 0.1.6 no longer applies.
+
+Crossnote remains the pinned third-party renderer. Its npm package, version,
+module-path configuration and preprocessing token are unchanged. Upstream
+copyright notices are preserved verbatim.

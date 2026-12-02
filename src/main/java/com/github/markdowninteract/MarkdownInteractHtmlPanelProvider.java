@@ -1,4 +1,4 @@
-package com.github.crossnotepreview;
+package com.github.markdowninteract;
 
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -7,20 +7,20 @@ import org.intellij.plugins.markdown.ui.preview.MarkdownHtmlPanel;
 import org.intellij.plugins.markdown.ui.preview.MarkdownHtmlPanelProvider;
 import org.jetbrains.annotations.NotNull;
 
-public final class CrossnoteHtmlPanelProvider extends MarkdownHtmlPanelProvider {
+public final class MarkdownInteractHtmlPanelProvider extends MarkdownHtmlPanelProvider {
     private static final ProviderInfo INFO = new ProviderInfo(
         "Markdown Interact",
-        CrossnoteHtmlPanelProvider.class.getName()
+        MarkdownInteractHtmlPanelProvider.class.getName()
     );
 
     @Override
     public @NotNull MarkdownHtmlPanel createHtmlPanel() {
-        return new CrossnoteHtmlPanel(null, null);
+        return new MarkdownInteractHtmlPanel(null, null);
     }
 
     @Override
     public @NotNull MarkdownHtmlPanel createHtmlPanel(@NotNull Project project, @NotNull VirtualFile virtualFile) {
-        return new CrossnoteHtmlPanel(project, virtualFile);
+        return new MarkdownInteractHtmlPanel(project, virtualFile);
     }
 
     @Override
