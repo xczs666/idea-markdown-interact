@@ -207,6 +207,11 @@ window.markdownInteractInstallTextEditing = send => {
         } else send({ type: 'locatePlantUmlText', request: id, diagram: paragraph.dataset.markdownInteractDiagram,
           index: [...svg.querySelectorAll('text')].indexOf(text) });
       }
+      else if (text.matches('td, th') && text.dataset.markdownInteractMarkdown) {
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+        pendingNavigation = { id, line: lineFor(text) };
+        send({ type: 'locateMarkdownText', request: id, block: text.dataset.markdownInteractMarkdown });
+      }
       else send({ type: 'navigate', line: lineFor(text) });
     }, 500);
   }, true);

@@ -79,6 +79,7 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
         log("PASS", "All registered Mermaid types rendered in IDEA");
         verifySourceButtonKeepsPreview();
         verifyPreviewNavigationScroll();
+        verifyTableInteractions();
         String initial = Files.readString(root.resolve("edit.md"));
         VirtualFile edit = file("edit.md");
         Document document = ReadAction.compute(() -> FileDocumentManager.getInstance().getDocument(edit));
@@ -139,6 +140,35 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
         check(browser.getCefBrowser().getURL().equals(url), "Untrusted top-level navigation must be blocked");
         log("PASS", "Navigation cannot transfer the editing bridge to an untrusted page");
     }
+    private void verifyTableInteractions() throws Exception {
+        String source = "# Integration Table\n\n| Same | Same |\n| --- | --- |\n| a\\|b | **Same** |\n| Same | Same |\n";
+        Files.writeString(root.resolve("table.md"), source);
+        VirtualFile table = file("table.md");
+        Editor editor = onEdt(() -> FileEditorManager.getInstance(project).openTextEditor(new OpenFileDescriptor(project, table, 0), true));
+        Document document = editor.getDocument();
+        edt(() -> panel.setHtml("", 0, table.toNioPath()));
+        waitJs("window.__markdownInteractIdeaBridge && document.querySelector('tbody tr:last-child td:last-child')?.dataset.markdownInteractMarkdown", 30000);
+        String url = browser.getCefBrowser().getURL();
+        js("(()=>{document.querySelector('tbody tr:last-child td:last-child').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}));return true})()");
+        waitUntil(() -> onEdt(() -> editor.getCaretModel().getOffset() == source.lastIndexOf("Same")
+            && "Same".equals(editor.getSelectionModel().getSelectedText())), 10000, "Exact repeated table cell selection");
+        check(browser.getCefBrowser().getURL().equals(url), "Table source navigation must retain the preview page");
+        log("PASS", "Table single click selected the exact repeated cell without reloading");
+        js("(()=>{const cell=document.querySelector('tbody tr:first-child td:last-child strong');for(const [type,detail] of [['click',1],['click',2],['dblclick',2]])cell.dispatchEvent(new MouseEvent(type,{bubbles:true,detail}));return true})()");
+        waitJs("document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false", 15000);
+        check(js("({value:document.querySelector('.markdown-interact-label-editor textarea').value})").get("value").getAsString().equals("**Same**"), "Double click must edit only the formatted cell");
+        Thread.sleep(650);
+        check(onEdt(() -> editor.getCaretModel().getOffset()) == source.lastIndexOf("Same"), "Double click must cancel its single-click source navigation");
+        js("(()=>{document.querySelector('.markdown-interact-label-editor textarea').value='**Changed**';document.querySelector('.markdown-interact-label-editor button').click();return true})()");
+        waitUntil(() -> ReadAction.compute(document::getText).equals(source.replace("**Same**", "**Changed**")), 15000, "Cell-only edit");
+        waitJs("!document.querySelector('.markdown-interact-label-editor') && document.querySelector('tbody td strong')?.textContent === 'Changed'", 15000);
+        edt(() -> UndoManager.getInstance(project).undo(FileEditorManager.getInstance(project).getSelectedEditor(table)));
+        check(ReadAction.compute(document::getText).equals(source), "One undo must restore the edited cell and preserve all other cells");
+        edt(() -> UndoManager.getInstance(project).redo(FileEditorManager.getInstance(project).getSelectedEditor(table)));
+        check(ReadAction.compute(document::getText).equals(source.replace("**Same**", "**Changed**")), "One redo must reapply only the edited cell");
+        log("PASS", "Table double click edited only its cell, cancelled navigation, and supported IDEA undo/redo");
+    }
+
     private void verifySourceButtonKeepsPreview() throws Exception {
         Path fixture = root.resolve("navigation-fixture.json");
         if (Files.exists(fixture)) {

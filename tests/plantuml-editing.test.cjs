@@ -233,13 +233,133 @@ test("Markdown list and quote fragments retain task markers, nesting, and contin
   }
 });
 
-test("Markdown table editing opens the whole table without confusing repeated cells or escaped pipes", async () => {
+test("Markdown table editing targets one cell without confusing repeated cells or escaped pipes", async () => {
   const table = "| Same | Same |\n| --- | --- |\n| a\\|b | **value** |";
   const content = "# Table\n\n" + table + "\n\nTail\n";
   const target = await markdownTarget(content, "tbody td strong");
-  assert.equal(target.value, table);
-  const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value: table.replace("**value**", "**changed**") });
+  assert.equal(target.value, "**value**");
+  assert.equal(target.from, content.indexOf("**value**"));
+  const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value: "**changed**" });
   assert.equal(applyEdit(content, result), content.replace("**value**", "**changed**"));
+});
+
+test("Markdown table cell ranges preserve containers, formatting, escaped pipes and line endings", async () => {
+  const cases = [
+    ["| Same | Same |\n| --- | --- |\n| Same | **Same** |\n", "tbody td:last-child", "**Same**"],
+    ["Same | Same\n--- | ---\nSame | `a\\|b`\n", "tbody td:last-child", "`a\\|b`"],
+    ["> | Same | Same |\n> | --- | --- |\n> | Same | 中文😀 |\n", "tbody td:last-child", "中文😀"],
+    ["- | Same | Same |\n  | --- | --- |\n  | Same | Last |\n", "tbody td:last-child", "Last"],
+    ["  | Same | Same |\r\n  | --- | --- |\r\n  | Same | **Last** |\r\n", "tbody td:last-child", "**Last**"],
+    ["| Same | Same |\n| --- | --- |\n| Same | a\\\\|b |\n", "tbody td:last-child", "a\\\\|b"],
+    ["| Same | Same |\n| --- | --- |\n| Same | Last | Extra |\n", "tbody td:last-child", "Last"],
+    ["| Same | Same |\n| --- | --- |\n| Same | Last |\n", "thead th:last-child", "Same"],
+  ];
+  for (const [content, selector, expected] of cases) {
+    const target = await markdownTarget(content, selector);
+    assert.equal(target.value, expected);
+    const start = selector.startsWith("thead") ? content.indexOf(expected, content.indexOf(expected) + expected.length) : content.lastIndexOf(expected);
+    assert.equal(target.from, start);
+    assert.equal(target.to, start + expected.length);
+    const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value: "Updated" });
+    assert.equal(applyEdit(content, result), content.slice(0, start) + "Updated" + content.slice(start + expected.length));
+  }
+});
+
+test("Markdown empty and omitted table cells can be filled without changing neighboring columns", async () => {
+  for (const [row, expected] of [["| Same |   |", "| Same |   Filled|"], ["| Same |", "| Same | Filled |"], ["Same", "Same | Filled"], ["|", "|  | Filled |"]]) {
+    const content = "| A | B |\n| - | - |\n" + row + "\n";
+    const target = await markdownTarget(content, "tbody td:last-child");
+    assert.equal(target.value, "");
+    assert.equal(target.from, target.to);
+    const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value: "Filled" });
+    const changed = applyEdit(content, result);
+    assert.equal(changed, "| A | B |\n| - | - |\n" + expected + "\n");
+    const { html } = await request("render", changed);
+    const $ = documentFor(html);
+    assert.deepEqual($("tbody td").map((_, cell) => $(cell).text()).get(), [row.includes("Same") ? "Same" : "", "Filled"]);
+  }
+});
+
+test("Markdown table edits keep pipes inside their cell and reject extra source rows", async () => {
+  const content = "| A | B |\n| - | - |\n| Same | Last |\n";
+  const target = await markdownTarget(content, "tbody td:last-child");
+  const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value: "a||b\\|c" });
+  assert.equal(applyEdit(content, result), content.replace("Last", "a\\|\\|b\\|c"));
+  const { html } = await request("render", applyEdit(content, result));
+  const $ = documentFor(html);
+  assert.deepEqual($("tbody td").map((_, cell) => $(cell).text()).get(), ["Same", "a||b|c"]);
+  await assert.rejects(request("prepareMarkdownTextEdit", content, { session: target.session, value: "New\nrow" }), /Table cells must stay on one line/);
+});
+
+test("Markdown table cell edits preserve row boundaries around block syntax and trailing backslashes", async () => {
+  for (const [content, selector, value, expected] of [
+    ["A | B\n--- | ---\nSame | Last\n", "tbody td:first-child", "> Quote", ["> Quote", "Last"]],
+    ["A | B\n--- | ---\nSame | Last\n", "thead th:first-child", "# Heading", ["# Heading", "B"]],
+    ["|A|B|\n|-|-|\n|Same|Last|\n", "tbody td:first-child", "Trailing\\", ["Trailing\\", "Last"]],
+    ["|A|B|\n|-|-|\n|Same|Last|\n", "tbody td:last-child", "Trailing\\", ["Same", "Trailing\\"]],
+  ]) {
+    const target = await markdownTarget(content, selector);
+    const { result } = await request("prepareMarkdownTextEdit", content, { session: target.session, value });
+    const { html } = await request("render", applyEdit(content, result));
+    const $ = documentFor(html);
+    const cells = selector.startsWith("thead") ? $("thead th") : $("tbody td");
+    assert.deepEqual(cells.map((_, cell) => $(cell).text()).get(), expected);
+  }
+});
+
+test("Markdown table single click selects the clicked cell and double click edits only that cell", async () => {
+  const runtimeRequire = createRequire(path.join(process.env.CROSSNOTE_MODULE_PATH, "package.json"));
+  const browser = await runtimeRequire("puppeteer-core").launch({
+    executablePath: process.env.MARKDOWN_INTERACT_TEST_BROWSER || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    headless: true,
+  });
+  try {
+    const page = await browser.newPage();
+    const content = "# Table\n\n| Same | Same |\n| --- | --- |\n| a\\|b | **Same** |\n| Same | Same |\n";
+    let source = content;
+    const { html } = await request("render", source);
+    await page.setContent(html);
+    await page.addStyleTag({ content: readFileSync(path.resolve(__dirname, "../src/main/resources/markdown-interact/preview-text-editing.css"), "utf8") });
+    await page.exposeFunction("markdownInteractTableSend", async event => {
+      const locate = event.type === "locateMarkdownText";
+      if (!locate && event.type !== "mapMarkdownText" && event.type !== "commitMarkdownText") return;
+      try {
+        const { result } = await request(event.type === "commitMarkdownText" ? "prepareMarkdownTextEdit" : "mapMarkdownText", source, event);
+        if (event.type === "commitMarkdownText") {
+          source = applyEdit(source, result);
+          await page.evaluate(id => window.markdownInteractReceiveTextEdit(id, { committed: true }), event.request);
+        } else await page.evaluate((id, response, location) => window[location ? "markdownInteractReceiveSourceLocation" : "markdownInteractReceiveTextEdit"](id, response), event.request, result, locate);
+      } catch (error) {
+        await page.evaluate((id, message, location) => window[location ? "markdownInteractReceiveSourceLocation" : "markdownInteractReceiveTextEdit"](id, { error: message }), event.request, error.message, locate);
+      }
+    });
+    await page.evaluate(readFileSync(path.resolve(__dirname, "../src/main/resources/markdown-interact/preview-text-editing.js"), "utf8"));
+    await page.evaluate(() => {
+      window.tableEvents = [];
+      window.markdownInteractInstallTextEditing(event => {
+        window.tableEvents.push(event);
+        return window.markdownInteractTableSend(event);
+      });
+    });
+    const selector = "tbody tr:last-child td:last-child";
+    await page.click(selector);
+    await page.waitForFunction(() => window.tableEvents.some(event => event.type === "navigate"));
+    const navigation = await page.evaluate(() => window.tableEvents.find(event => event.type === "navigate"));
+    assert.equal(navigation.from, content.lastIndexOf("Same"), "Single click selects the exact repeated cell, not the table's first line");
+    assert.equal(navigation.to, content.lastIndexOf("Same") + 4);
+    assert.equal(navigation.line, 6);
+    await page.evaluate(() => { window.tableEvents = []; });
+    await page.click("tbody tr:first-child td:last-child");
+    await page.click("tbody tr:first-child td:last-child", { clickCount: 2 });
+    await page.waitForFunction(() => document.querySelector("textarea")?.readOnly === false);
+    assert.equal(await page.$eval("textarea", node => node.value), "**Same**");
+    assert.equal(await page.evaluate(() => window.tableEvents.some(event => event.type === "navigate")), false);
+    await page.$eval("textarea", node => { node.value = "**Changed**"; });
+    await page.focus("textarea");
+    await page.keyboard.down("Control"); await page.keyboard.press("Enter"); await page.keyboard.up("Control");
+    await page.waitForFunction(() => !document.querySelector(".markdown-interact-label-editor"));
+    assert.equal(source, content.replace("**Same**", "**Changed**"));
+  } finally { await browser.close(); }
 });
 
 test("Markdown fenced and indented code blocks are editable without exposing diagram source as prose", async () => {
@@ -303,6 +423,7 @@ test("editing metadata preserves the rendered Markdown, links, heading IDs, and 
       if (node.tagName === "span") $(node).replaceWith($(node).contents());
       else $(node).removeAttr("data-markdown-interact-markdown");
     });
+    $("th, td").removeAttr("data-source-line data-source-offset data-source-end");
     $("script").remove();
     return $("body").html();
   };
@@ -512,7 +633,7 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     assert.equal(source, prose.replace("**bold**", "**changed**"));
 
     for (const [selector, expected] of [["h1 span", "# Heading"], ["li span", "- [ ] Task"],
-      ["blockquote p span", "> Quoted text"], ["td", "| A | B |\n| - | - |\n| C | D |"], ["pre code", "```js\nconst x = 1;\n```"]]) {
+      ["blockquote p span", "> Quoted text"], ["td", "C"], ["pre code", "```js\nconst x = 1;\n```"]]) {
       await mount(prose); await doubleClick(selector);
       assert.equal(await page.$eval("textarea", input => input.value), expected);
       await page.keyboard.press("Escape");

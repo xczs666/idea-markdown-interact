@@ -1,5 +1,40 @@
 const { randomUUID } = require("node:crypto");
 
+// Verify each source cell against markdown-it's complete rendered row before
+// assigning offsets. Container prefixes never become part of an editable cell.
+function tableCellRanges(source, expected) {
+  let start = 0;
+  const end = source.trimEnd().length;
+  while (start <= end) {
+    start += source.slice(start, end).length - source.slice(start, end).trimStart().length;
+    const cells = [];
+    let from = start;
+    for (let i = start; i < end; i++) {
+      if (source[i] === "|" && source[i - 1] !== "\\") {
+        cells.push({ from, to: i }); from = i + 1;
+      }
+    }
+    cells.push({ from, to: end });
+    if (cells.length && cells[0].from === cells[0].to) cells.shift();
+    const trailingPipe = cells.length && cells[cells.length - 1].from === end;
+    if (trailingPipe) cells.pop();
+    for (const cell of cells) {
+      const raw = source.slice(cell.from, cell.to);
+      cell.from += raw.length - raw.trimStart().length;
+      cell.to = cell.from + raw.trim().length;
+    }
+    if (expected.every((value, i) =>
+      value === (cells[i] ? source.slice(cells[i].from, cells[i].to).replace(/\\\|/g, "|") : ""))) {
+      return expected.map((_, i) => cells[i] ? { ...cells[i], prefix: i === 0 && source[start] !== "|" ? "| " : "" }
+        : { from: end, to: end, prefix: (trailingPipe ? " " : " | ") + " | ".repeat(i - cells.length), suffix: trailingPipe ? " |" : "" });
+    }
+    const prefix = /^(?:>[\t ]?|(?:[-+*]|\d+[.)])[\t ]+)/.exec(source.slice(start, end));
+    if (!prefix) return null;
+    start += prefix[0].length;
+  }
+  return null;
+}
+
 // Crossnote preprocesses Markdown before markdown-it sees it. Accept only an
 // unchanged prefix (plus these verified, line-preserving rewrites). Stop at an
 // unknown rewrite, such as an import, rather than guessing subsequent offsets.
@@ -64,27 +99,45 @@ function createMarkdownEditor() {
       const verified = verifiedLines(snapshot.content, state.src);
       const offsets = [0];
       for (let i = 0; i < snapshot.content.length; i++) if (snapshot.content[i] === "\n") offsets.push(i + 1);
-      const bind = map => {
+      const bindRange = (from, to, line, extra = {}) => {
+        const id = `${snapshot.id}:${snapshot.targets.length}`;
+        snapshot.targets.push({ from, to, value: snapshot.content.slice(from, to), line, ...extra });
+        return id;
+      };
+      const verifiedMap = map => {
         if (!map || map[0] <= verified.frontMatterEnd || map[1] > verified.count) return null;
         for (let line = map[0]; line < map[1]; line++) if (verified.generated.has(line)) return null;
+        return map;
+      };
+      const bind = map => {
+        if (!verifiedMap(map)) return null;
         const from = offsets[map[0]];
         let to = offsets[map[1]] ?? snapshot.content.length;
         if (snapshot.content[to - 1] === "\n") to--;
         if (snapshot.content[to - 1] === "\r") to--;
         if (from === undefined || to <= from) return null;
-        const id = `${snapshot.id}:${snapshot.targets.length}`;
-        snapshot.targets.push({ from, to, value: snapshot.content.slice(from, to), line: map[0] + 1 });
-        return id;
+        return bindRange(from, to, map[0] + 1);
       };
       let tableDepth = 0;
       for (let i = 0; i < state.tokens.length; i++) {
         const token = state.tokens[i];
         if (token.type === "table_open") {
           tableDepth++;
-          const id = bind(token.map);
-          if (id) token.attrSet("data-markdown-interact-markdown", id);
         } else if (token.type === "table_close") tableDepth--;
-        else if (token.type === "inline" && !tableDepth && token.children?.length
+        else if (token.type === "tr_open" && tableDepth && verifiedMap(token.map)) {
+          const row = [];
+          for (let j = i + 1; j < state.tokens.length && state.tokens[j].type !== "tr_close"; j++) {
+            if (["th_open", "td_open"].includes(state.tokens[j].type)) row.push({ open: state.tokens[j], inline: state.tokens[j + 1] });
+          }
+          const from = offsets[token.map[0]], to = offsets[token.map[0] + 1] ?? snapshot.content.length;
+          const ranges = tableCellRanges(snapshot.content.slice(from, to).replace(/\r?\n$/, ""), row.map(cell => cell.inline.content));
+          if (ranges) row.forEach((cell, index) => {
+            const range = ranges[index];
+            cell.open.attrSet("data-markdown-interact-markdown", bindRange(from + range.from, from + range.to, token.map[0] + 1,
+              { tableCell: true, prefix: range.prefix || "", suffix: range.suffix || "" }));
+            cell.open.attrSet("data-source-line", String(token.map[0] + 1));
+          });
+        } else if (token.type === "inline" && !tableDepth && token.children?.length
             && ["paragraph_open", "heading_open"].includes(state.tokens[i - 1]?.type)
             && !token.children.some(child => child.type === "html_inline" && /<\/?(?:div|p|table|section|details|script|style)\b/i.test(child.content))) {
           const id = bind(token.map);
@@ -139,6 +192,14 @@ function createMarkdownEditor() {
     prepare(request) {
       const target = targetFor(request, sessions.get(request.edit.session));
       if (typeof request.edit.value !== "string") throw new Error("Markdown must be a string");
+      if (target.tableCell) {
+        if (/[\r\n]/.test(request.edit.value)) throw new Error("Table cells must stay on one line. Use <br> for a line break.");
+        let value = request.edit.value.replace(/(?<!\\)\|/g, "\\|");
+        // A terminal backslash must not escape the next column delimiter.
+        if (value.endsWith("\\") && !target.suffix && request.content[target.to] === "|") value += " ";
+        return { from: target.from, to: target.to, expected: target.value,
+          replacement: target.prefix + value + target.suffix };
+      }
       // The textarea contains the original Markdown fragment, including its
       // formatting and container prefixes. Preserve the document's line endings.
       const newline = request.content.includes("\r\n") ? "\r\n" : "\n";

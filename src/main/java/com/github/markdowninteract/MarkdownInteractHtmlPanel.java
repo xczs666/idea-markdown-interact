@@ -312,7 +312,7 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
             textEditScrollTop = event.get("top").getAsInt();
             if (!textEditing && currentFile != null) scheduleRender(currentFile);
         }
-        else if (type.equals("locatePlantUmlText") || type.equals("locateMermaidText")) locatePlantUmlText(event);
+        else if (type.equals("locatePlantUmlText") || type.equals("locateMermaidText") || type.equals("locateMarkdownText")) locatePreviewText(event);
         else if (type.equals("mapPlantUmlText") || type.equals("commitPlantUmlText")
             || type.equals("mapMermaidText") || type.equals("commitMermaidText")
             || type.equals("mapMarkdownText") || type.equals("commitMarkdownText")) editPreviewText(event);
@@ -320,13 +320,17 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
         return new JBCefJSQuery.Response("");
     }
 
-    private void locatePlantUmlText(JsonObject event) {
+    private void locatePreviewText(JsonObject event) {
         VirtualFile file = currentFile;
         String content = renderedContent;
         long page = previewPage;
         String request = event.get("request").getAsString();
         if (disposed || project == null || file == null) return;
-        String method = event.get("type").getAsString().equals("locateMermaidText") ? "mapMermaidText" : "mapPlantUmlText";
+        String method = switch (event.get("type").getAsString()) {
+            case "locateMarkdownText" -> "mapMarkdownText";
+            case "locateMermaidText" -> "mapMermaidText";
+            default -> "mapPlantUmlText";
+        };
         MarkdownInteractRuntimeService.getInstance().editPreviewText(method, file.getPath(), content, event)
             .whenComplete((result, error) -> ApplicationManager.getApplication().invokeLater(() -> {
                 if (disposed || project.isDisposed() || page != previewPage || file != currentFile || textEditing) return;
