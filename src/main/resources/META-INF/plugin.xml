@@ -12,7 +12,7 @@
       <li>Source selection, conflict checks and undoable edits inside the IDE.</li>
       <li>A draggable table of contents, synchronized scrolling and static browser/PDF export.</li>
     </ul>
-    <p><b>Requirements:</b> macOS, IntelliJ IDEA 2022.3–2026.1 with the bundled Markdown
+    <p><b>Requirements:</b> macOS, IntelliJ IDEA 2022.3 or later with the bundled Markdown
     plugin, and Node.js 18 or later. One ZIP supports Apple Silicon and Intel Macs.
     PDF export also requires an installed Chrome, Edge or Chromium browser.
     Windows, Linux and remote development have not been validated.</p>
@@ -29,9 +29,8 @@
     · <a href="https://github.com/xczs666/idea-markdown-interact/blob/main/PRIVACY.md">Privacy</a></p>
   ]]></description>
   <change-notes><![CDATA[
-    <p>0.1.9: Publish under the new plugin ID com.github.markdowninteract and align
-    plugin packages, settings, actions and preview resources with Markdown Interact.
-    Earlier local builds require a fresh installation and preview-provider selection.</p>
+    <p>0.1.10: Remove the upper IntelliJ IDEA build limit while keeping the
+    IntelliJ IDEA 2022.3 minimum. Simplify the README to focus on plugin features.</p>
   ]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>

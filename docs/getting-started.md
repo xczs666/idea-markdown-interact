@@ -2,7 +2,7 @@
 
 Markdown Interact adds source navigation and text editing to Markdown previews in
 IntelliJ IDEA. The current package supports macOS on Apple Silicon and Intel,
-IDEA 2022.3–2026.1, the bundled Markdown plugin, and Node.js 18 or later. Intel
+IDEA 2022.3 or later, the bundled Markdown plugin, and Node.js 18 or later. Intel
 hardware acceptance has not been performed.
 
 ## Install

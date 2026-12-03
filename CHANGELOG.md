@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.10
+
+- Remove the upper IntelliJ IDEA build limit while retaining the IDEA 2022.3 minimum.
+- Simplify the README to focus on the plugin description and features.
+
 ## 0.1.9
 
 - Use `com.github.markdowninteract` as the new plugin identity.

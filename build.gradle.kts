@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.github.markdowninteract"
-version = "0.1.9"
+version = "0.1.10"
 
 // Keep plugin artifacts independent of the repository and Gradle project name.
 val pluginArtifactName = "markdown-interact"
@@ -78,7 +78,7 @@ intellijPlatform {
 
         ideaVersion {
             sinceBuild = "223"
-            untilBuild = "261.*"
+            untilBuild = provider { null }
         }
     }
     pluginVerification {
