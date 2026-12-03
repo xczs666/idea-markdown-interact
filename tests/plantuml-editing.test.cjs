@@ -658,10 +658,17 @@ test("real browser double click, editing, cancellation, conflicts, and navigatio
     assert.equal(events.filter(event => event.type === "commitMarkdownText").length, 0);
     assert.equal(events.filter(event => event.type === "navigate").length, 1);
 
-    await mount(prose); await page.click("p a");
-    await new Promise(resolve => setTimeout(resolve, 600));
-    assert.equal(events.filter(event => event.type === "link").length, 1, "Single clicking a Markdown link still opens it once");
-    assert.equal(events.find(event => event.type === "link").href.endsWith("other.md"), true);
+    await mount(prose);
+    // Model a busy browser so navigation cannot depend on a fixed host sleep.
+    await page.evaluate(() => {
+      const schedule = window.setTimeout.bind(window);
+      window.setTimeout = (callback, delay, ...args) => schedule(callback, Number(delay || 0) + 600, ...args);
+    });
+    await page.click("p a");
+    await page.waitForFunction(() => window.markdownInteractTestEvents.some(event => event.type === "link"));
+    const links = await page.evaluate(() => window.markdownInteractTestEvents.filter(event => event.type === "link"));
+    assert.equal(links.length, 1, "Single clicking a Markdown link still opens it once");
+    assert.equal(links[0].href.endsWith("other.md"), true);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

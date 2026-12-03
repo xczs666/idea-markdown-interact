@@ -29,9 +29,9 @@
     · <a href="https://github.com/xczs666/idea-markdown-interact/blob/main/PRIVACY.md">Privacy</a></p>
   ]]></description>
   <change-notes><![CDATA[
-    <p>0.1.11: Avoid full-page flashes when navigating to source or cancelling
-    inline editing in an unchanged preview. Document changes, rendering settings,
-    linked resources and manual reloads continue to refresh the preview.</p>
+    <p>0.1.12: Single-click a Markdown table cell to select its exact source;
+    double-click to edit only that cell. Cell edits preserve neighboring columns,
+    formatting, empty cells and escaped pipes, with IDEA undo/redo support.</p>
   ]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>

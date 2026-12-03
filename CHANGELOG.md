@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.12
+
+- Select the exact Markdown table cell source with a single click and edit only that cell with a double click.
+- Preserve neighboring columns, formatting, empty cells and escaped pipes when applying cell edits, with IDEA undo/redo support.
+
 ## 0.1.11
 
 - Keep unchanged previews in place when navigating to source or cancelling inline editing, avoiding a full-page flash.
