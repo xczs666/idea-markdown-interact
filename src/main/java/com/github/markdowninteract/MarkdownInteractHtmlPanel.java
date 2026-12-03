@@ -63,6 +63,7 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
     private final Alarm renderAlarm;
     private final Alarm sourceScrollAlarm;
     private final AtomicLong renderGeneration = new AtomicLong();
+    private final AtomicLong renderInvalidation = new AtomicLong();
     private final List<ScrollListener> scrollListeners = new CopyOnWriteArrayList<>();
     private volatile boolean disposed;
     private volatile boolean hasSuccessfulRender;
@@ -81,6 +82,9 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
     private volatile boolean pendingEditorScrollSmooth;
     private volatile VirtualFile currentFile;
     private volatile String renderedContent = "";
+    private volatile VirtualFile renderedFile;
+    private volatile long renderedInvalidation = -1;
+    private volatile String renderedSettings = "";
     private volatile long renderedDocumentStamp;
     private volatile long previewPage;
     private volatile boolean textEditing;
@@ -116,7 +120,10 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
             project.getMessageBus().connect(this).subscribe(VirtualFileManager.VFS_CHANGES, new BulkFileListener() {
                 @Override public void after(@NotNull List<? extends VFileEvent> events) {
                     VirtualFile file = currentFile;
-                    if (file != null && events.stream().anyMatch(event -> isPreviewResource(event.getPath()))) scheduleRender(file);
+                    if (file != null && events.stream().anyMatch(event -> isPreviewResource(event.getPath()))) {
+                        renderInvalidation.incrementAndGet();
+                        scheduleRender(file);
+                    }
                 }
             });
         }
@@ -154,6 +161,7 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
 
     @Override public void reloadWithOffset(int offset) {
         requestedSourceOffset = offset;
+        renderInvalidation.incrementAndGet();
         VirtualFile file = currentFile != null ? currentFile : initialFile;
         if (file != null) logEditorScrollInput("reloadWithOffset", file, offset);
         if (file != null) scheduleRender(file);
@@ -198,24 +206,40 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
 
     private void render(VirtualFile file, long generation) {
         if (disposed || textEditing || !file.isValid()) return;
+        long invalidation = renderInvalidation.get();
+        String settings = GSON.toJson(MarkdownInteractSettings.getInstance().getState());
         RenderSource source = ReadAction.compute(() -> {
             Document document = FileDocumentManager.getInstance().getDocument(file);
             return document == null ? null : new RenderSource(document.getText(), document.getModificationStamp());
         });
         if (source == null) { showError(generation, "Unable to read Markdown document"); return; }
         String content = source.content();
+        // Closing an inline editor also requests a render when nothing changed.
+        // Retain the live page and diagrams in that case; explicit reloads and
+        // dependent-resource changes still invalidate the rendered content.
+        if (hasSuccessfulRender && file.equals(renderedFile) && content.equals(renderedContent)
+            && invalidation == renderedInvalidation && settings.equals(renderedSettings)) {
+            if (generation == renderGeneration.get()) {
+                renderedDocumentStamp = source.stamp();
+                textEditScrollTop = -1;
+            }
+            return;
+        }
         MarkdownInteractRuntimeService.getInstance().render(file.getPath(), content).whenComplete((html, error) -> {
             if (disposed || generation != renderGeneration.get()) return;
-            if (error != null) showError(generation, rootMessage(error)); else showHtml(generation, html, file, source);
+            if (error != null) showError(generation, rootMessage(error)); else showHtml(generation, html, file, source, invalidation, settings);
         });
     }
 
     private record RenderSource(String content, long stamp) { }
 
-    private void showHtml(long generation, String html, VirtualFile file, RenderSource source) {
+    private void showHtml(long generation, String html, VirtualFile file, RenderSource source, long invalidation, String settings) {
         ApplicationManager.getApplication().invokeLater(() -> {
             if (disposed || textEditing || generation != renderGeneration.get()) return;
             renderedContent = source.content();
+            renderedFile = file;
+            renderedInvalidation = invalidation;
+            renderedSettings = settings;
             renderedDocumentStamp = source.stamp();
             previewPage++;
             previewSourceOffset = requestedSourceOffset;

@@ -77,6 +77,7 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
         log("ENVIRONMENT", status.toString());
         check(status.getAsJsonObject("state").get("status").getAsString().equals("success"), "Every diagram must render in the IDEA browser");
         log("PASS", "All registered Mermaid types rendered in IDEA");
+        verifySourceButtonKeepsPreview();
         verifyPreviewNavigationScroll();
         String initial = Files.readString(root.resolve("edit.md"));
         VirtualFile edit = file("edit.md");
@@ -130,12 +131,97 @@ public final class MermaidIdeaIntegration implements StartupActivity.DumbAware {
             + "; source showing=" + FileEditorManager.getInstance(project).getSelectedTextEditor().getContentComponent().isShowing()));
         waitUntil(() -> onEdt(() -> { var owner = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner(); return owner != null && SwingUtilities.isDescendingFrom(owner, FileEditorManager.getInstance(project).getSelectedTextEditor().getContentComponent()); }), 10000, "Source editor focus");
         log("PASS", "Source button closed the editor, retained a rejected draft until closure, and focused source");
+        waitJs("window.__markdownInteractIdeaBridge && document.body.innerText.includes('External change')", 15000);
+        log("PASS", "Closing the conflicting edit refreshed the changed source before checking navigation protection");
         String url = browser.getCefBrowser().getURL();
         js("(()=>{location.href='data:text/html,untrusted';return true})()");
         Thread.sleep(500);
         check(browser.getCefBrowser().getURL().equals(url), "Untrusted top-level navigation must be blocked");
         log("PASS", "Navigation cannot transfer the editing bridge to an untrusted page");
     }
+    private void verifySourceButtonKeepsPreview() throws Exception {
+        Path fixture = root.resolve("navigation-fixture.json");
+        if (Files.exists(fixture)) {
+            JsonObject input = JsonParser.parseString(Files.readString(fixture)).getAsJsonObject();
+            verifyUnchangedPreviewNavigation(file(input.get("file").getAsString()), input.get("label").getAsString());
+        }
+        String source = "# Source navigation\n\n" + "Navigation paragraph.\n\n".repeat(30)
+            + "```plantuml\n@startuml\nAlice -> Bob: Navigation target\n@enduml\n```\n\n"
+            + "Navigation paragraph.\n\n".repeat(30);
+        Files.writeString(root.resolve("source-navigation.md"), source);
+        verifyUnchangedPreviewNavigation(file("source-navigation.md"), "Navigation target");
+        verifyRenderInvalidation(file("source-navigation.md"));
+    }
+
+    private void verifyUnchangedPreviewNavigation(VirtualFile file, String label) throws Exception {
+        Editor editor = onEdt(() -> FileEditorManager.getInstance(project).openTextEditor(new OpenFileDescriptor(project, file, 0), true));
+        edt(() -> panel.setHtml("", 0, file.toNioPath()));
+        String selector = "[...document.querySelectorAll('p.plantuml svg text')].find(n=>n.textContent.trim()===" + JSON.toJson(label) + ")";
+        waitJs("window.__markdownInteractIdeaBridge && !!(" + selector + ")", 30000);
+        js("(()=>{(" + selector + ").scrollIntoView({block:'center'});return true})()");
+        Thread.sleep(750);
+        boolean stable = true;
+        for (String action : new String[] { "single click", "cancel", "source button" }) {
+            if (!action.equals("single click")) {
+                js("(()=>{(" + selector + ").dispatchEvent(new MouseEvent('dblclick',{bubbles:true,detail:2}));return true})()");
+                waitJs("document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false", 15000);
+            }
+            String url = browser.getCefBrowser().getURL();
+            js("(()=>{window.__sourceNavigationSvg=document.querySelector('p.plantuml svg');return true})()");
+            if (action.equals("single click")) {
+                js("(()=>{(" + selector + ").dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}));return true})()");
+            } else {
+                String button = action.equals("cancel") ? "取消 Esc" : "定位源码";
+                js("(()=>{[...document.querySelectorAll('.markdown-interact-label-editor button')].find(b=>b.textContent===" + JSON.toJson(button) + ").click();return true})()");
+            }
+            if (!action.equals("cancel")) {
+                waitUntil(() -> onEdt(() -> label.equals(editor.getSelectionModel().getSelectedText())), 10000, "Source selection");
+            }
+            waitJs("!document.querySelector('.markdown-interact-label-editor')", 10000);
+            Thread.sleep(1400);
+            boolean samePage = browser.getCefBrowser().getURL().equals(url);
+            boolean sameDiagram = js("({same:window.__sourceNavigationSvg === document.querySelector('p.plantuml svg')})").get("same").getAsBoolean();
+            log("PREVIEW_NAVIGATION", action + ": samePage=" + samePage + ", sameDiagram=" + sameDiagram);
+            stable &= samePage && sameDiagram;
+            waitJs("window.__markdownInteractIdeaBridge && !!(" + selector + ")", 30000);
+        }
+        check(stable, "Locating unchanged source or cancelling must not reload the preview page or replace the diagram");
+        log("PASS", "Source navigation and cancellation retained the preview page and rendered diagram");
+    }
+
+    private void verifyRenderInvalidation(VirtualFile file) throws Exception {
+        String url = browser.getCefBrowser().getURL();
+        edt(() -> panel.setHtml("", 0, file.toNioPath()));
+        Thread.sleep(800);
+        check(browser.getCefBrowser().getURL().equals(url), "Repeated unchanged Markdown updates must retain the preview page");
+        edt(() -> panel.reloadWithOffset(0));
+        waitUntil(() -> !browser.getCefBrowser().getURL().equals(url), 15000, "Explicit preview reload");
+        waitJs("window.__markdownInteractIdeaBridge && !!document.querySelector('p.plantuml svg')", 15000);
+        log("PASS", "Repeated unchanged updates retained the page and explicit reload still replaced it");
+
+        String resourceUrl = browser.getCefBrowser().getURL();
+        js("(()=>{const label=[...document.querySelectorAll('p.plantuml svg text')].find(n=>n.textContent.trim()==='Navigation target');label.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,detail:2}));return true})()");
+        waitJs("document.querySelector('.markdown-interact-label-editor textarea')?.readOnly === false", 15000);
+        Files.writeString(root.resolve("navigation-dependency.css"), "/* Resource update " + System.nanoTime() + " */");
+        file("navigation-dependency.css").refresh(false, false);
+        Thread.sleep(800);
+        check(browser.getCefBrowser().getURL().equals(resourceUrl), "Resource updates must wait until the inline editor closes");
+        js("(()=>{[...document.querySelectorAll('.markdown-interact-label-editor button')].find(b=>b.textContent==='取消 Esc').click();return true})()");
+        waitUntil(() -> !browser.getCefBrowser().getURL().equals(resourceUrl), 15000, "Deferred resource refresh");
+        waitJs("window.__markdownInteractIdeaBridge && !!document.querySelector('p.plantuml svg')", 15000);
+        log("PASS", "Resource invalidation survived a deferred render while the inline editor was open");
+
+        String contentUrl = browser.getCefBrowser().getURL();
+        Document document = ReadAction.compute(() -> FileDocumentManager.getInstance().getDocument(file));
+        edt(() -> {
+            WriteCommandAction.runWriteCommandAction(project, () -> document.insertString(document.getTextLength(), "\nUpdated preview content\n"));
+            panel.setHtml("", 0, file.toNioPath());
+        });
+        waitUntil(() -> !browser.getCefBrowser().getURL().equals(contentUrl), 15000, "Changed Markdown refresh");
+        waitJs("window.__markdownInteractIdeaBridge && document.body.innerText.includes('Updated preview content')", 15000);
+        log("PASS", "Changed Markdown still refreshed the preview content");
+    }
+
     private void verifyPreviewNavigationScroll() throws Exception {
         // An optional local copy reproduces a reported document without putting
         // that document in the repository or changing the user's source file.
