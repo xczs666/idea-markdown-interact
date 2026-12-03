@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.11
+
+- Keep unchanged previews in place when navigating to source or cancelling inline editing, avoiding a full-page flash.
+- Preserve preview refreshes for document changes, rendering settings, linked resources and manual reloads.
+
 ## 0.1.10
 
 - Remove the upper IntelliJ IDEA build limit while retaining the IDEA 2022.3 minimum.

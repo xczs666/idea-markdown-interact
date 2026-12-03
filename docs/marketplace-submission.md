@@ -12,7 +12,7 @@
 | Issue tracker | https://github.com/xczs666/idea-markdown-interact/issues |
 | Privacy | https://github.com/xczs666/idea-markdown-interact/blob/main/PRIVACY.md |
 | Suggested tags | Markdown, Diagrams, Editor |
-| Package | `build/releases/markdown-interact-0.1.10-macos-universal.zip` |
+| Package | `build/releases/markdown-interact-0.1.11-macos-universal.zip` |
 | IDE range | IntelliJ IDEA 2022.3 or later, build 223 onward with no upper bound |
 | OS | macOS; arm64 and x64 Node.js processes |
 | Prerequisites | Node.js 18+, bundled Markdown plugin, JCEF; local Chrome/Edge/Chromium for PDF |
