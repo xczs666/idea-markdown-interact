@@ -8,6 +8,11 @@ viewport, rendering settings and deterministic fixture checksum. An environment
 change requires a separate, explicitly recorded baseline; incompatible results
 are never treated as a pass.
 
+Each run hashes the same initial fixture bytes that it writes to its isolated
+project, before IDEA starts. Later source-file edits or benchmark document
+updates cannot change that fingerprint. Runs prepared from different fixture
+contents are rejected when their results are combined.
+
 ## What is measured
 
 The fixture contains prose, six tables, two PlantUML diagrams and one Mermaid
@@ -142,7 +147,8 @@ reference comparison tables and JSON. Baselines contain no private document
 content, user paths or credentials; the fixture is public and deterministic.
 
 The existing CI test command validates quantiles, regression detection, context
-rejection, malformed results, CLI help and baseline overwrite protection. The
+rejection, malformed results, CLI help, baseline overwrite protection, fixture
+snapshot fingerprints and owned-process cleanup after startup failures. The
 measured baseline is local to the recorded machine profile. GitHub runners need
 their own measured profile before enforcing full-IDE latency thresholds; laptop
 measurements are not reused as runner timing limits.

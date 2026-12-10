@@ -5,6 +5,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const metrics = require('./performance/metrics.cjs');
 const policy = require('./performance/policy.json');
 
@@ -99,6 +100,105 @@ test('recording a baseline never overwrites an existing file without a second ex
     assert.match(result.stderr, /explicitly pass --replace-baseline/);
     assert.equal(fs.readFileSync(file, 'utf8'), 'Existing reviewed baseline\n');
     assert.deepEqual(fs.readdirSync(directory), ['baseline.json']);
+  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('performance reports fingerprint the measured fixture snapshot across source edits', { skip: process.platform === 'win32' }, () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-interact-fixture-snapshot-'));
+  const write = (relative, content, mode) => {
+    const file = path.join(directory, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content, { mode });
+    return file;
+  };
+  const hash = content => crypto.createHash('sha256').update(content).digest('hex');
+  try {
+    // Exercise the real CLI in a disposable repository; only the JDK and IDEA
+    // commands are stubs, so no installed IDE or repository fixture is changed.
+    for (const relative of ['tests/idea/run-preview-lifecycle.cjs', 'tests/idea/process-control.cjs',
+      'tests/idea/preview-lifecycle-plugin.xml', 'tests/performance/metrics.cjs',
+      'tests/performance/policy.json', 'tests/performance/quick-policy.json',
+      'src/main/resources/META-INF/markdown-interact-jcef.xml']) {
+      write(relative, fs.readFileSync(path.join(__dirname, '..', relative)));
+    }
+    const original = '# Original benchmark fixture\n';
+    const revised = '# Revised benchmark fixture\n';
+    const fixture = write('tests/performance/fixture.md', original);
+    const plugin = write('candidate.jar', 'Stub plugin artifact');
+    const ide = path.join(directory, 'ide');
+    write('ide/Resources/product-info.json', JSON.stringify({ version: 'fixture', buildNumber: '263.fixture',
+      launch: [{ os: 'macOS', arch: process.arch === 'arm64' ? 'aarch64' : 'x86_64',
+        launcherPath: 'launcher', vmOptionsFilePath: 'idea.vmoptions' }] }));
+    write('ide/Resources/idea.vmoptions', '');
+    for (const name of ['javac', 'jar']) write(`jdk/bin/${name}`, `#!${process.execPath}\n`, 0o755);
+    const expectedReport = write('report.json', JSON.stringify(report(400, {
+      environment: { ideBuild: '263.fixture', viewport: { width: 800, height: 600, visibility: 'visible' } },
+    })));
+    write('ide/Resources/launcher', `#!${process.execPath}
+const fs = require('node:fs');
+const path = require('node:path');
+const options = fs.readFileSync(process.env.IDEA_VM_OPTIONS, 'utf8');
+const root = options.split('\\n').find(line => line.startsWith('-Dmarkdowninteract.lifecycle.directory=')).split('=').slice(1).join('=');
+const measured = fs.readFileSync(path.join(root, 'project/performance.md'));
+fs.writeFileSync(path.join(root, 'measured-fixture.md'), measured);
+fs.writeFileSync(${JSON.stringify(fixture)}, ${JSON.stringify(revised)});
+// The real benchmark also edits its local document; hash the initial snapshot.
+fs.appendFileSync(path.join(root, 'project/performance.md'), '\\nPerformance update 1\\n');
+fs.copyFileSync(${JSON.stringify(expectedReport)}, path.join(root, 'performance.json'));
+fs.writeFileSync(path.join(root, 'passed'), 'passed');
+`, 0o755);
+    // The macOS launcher is stubbed, so run its orchestration on POSIX CI too.
+    const bootstrap = write('run.cjs', "Object.defineProperty(process, 'platform', { value: 'darwin' });\n"
+      + "process.argv.splice(1, 1);\nrequire(process.argv[1]);\n");
+    const reports = [];
+    for (const [index, expected] of [original, revised].entries()) {
+      const output = path.join(directory, `run-${index}`);
+      const result = spawnSync(process.execPath, [bootstrap, path.join(directory, 'tests/idea/run-preview-lifecycle.cjs'),
+        '--ide-home', ide, '--plugin-jar', plugin, '--directory', output, '--performance-mode', 'collect', '--performance-only'],
+      { env: { ...process.env, JAVA_TEST_HOME: path.join(directory, 'jdk') }, encoding: 'utf8', timeout: 10000 });
+      assert.equal(result.status, 0, result.stderr + (fs.existsSync(path.join(output, 'launch.log'))
+        ? fs.readFileSync(path.join(output, 'launch.log'), 'utf8') : ''));
+      assert.equal(fs.readFileSync(path.join(output, 'measured-fixture.md'), 'utf8'), expected);
+      const measuredReport = JSON.parse(fs.readFileSync(path.join(output, 'performance.json'), 'utf8'));
+      assert.equal(measuredReport.fixtureSha256, hash(expected));
+      assert.notEqual(measuredReport.fixtureSha256, hash(fs.readFileSync(path.join(output, 'project/performance.md'))));
+      reports.push(measuredReport);
+    }
+    assert.equal(fs.readFileSync(fixture, 'utf8'), revised);
+    assert.throws(() => metrics.summarize(reports, policy), /Incomparable/);
+  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('a failing startup callback preserves its error and reaps the owned worker', { skip: process.platform === 'win32', timeout: 5000 }, async () => {
+  const { runOwnedProcess } = require('./idea/process-control.cjs');
+  const failure = Object.assign(new Error('Failed to write ide.pid'), { code: 'ENOSPC' });
+  const listeners = ['SIGINT', 'SIGTERM'].map(signal => process.listenerCount(signal));
+  let worker;
+  try {
+    await assert.rejects(runOwnedProcess(process.execPath, ['-e', 'setInterval(() => {}, 1000)'],
+      { stdio: 'ignore', timeoutMillis: 1000, onStart: child => { worker = child; throw failure; } }), error => error === failure);
+    assert.throws(() => process.kill(worker.pid, 0), { code: 'ESRCH' });
+    assert.notEqual(worker.signalCode, null, 'The worker must be reaped before rejection');
+    assert.deepEqual(['SIGINT', 'SIGTERM'].map(signal => process.listenerCount(signal)), listeners);
+  } finally {
+    if (worker && worker.exitCode === null && worker.signalCode === null) {
+      const exited = new Promise(resolve => worker.once('exit', resolve));
+      try { process.kill(-worker.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+      await exited;
+    }
+  }
+});
+
+test('owned worker cleanup preserves exit codes and spawn failures', { skip: process.platform === 'win32', timeout: 5000 }, async () => {
+  const { runOwnedProcess } = require('./idea/process-control.cjs');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-interact-spawn-failure-'));
+  try {
+    for (const code of [0, 7]) {
+      assert.equal(await runOwnedProcess(process.execPath, ['-e', `process.exit(${code})`],
+        { stdio: 'ignore', timeoutMillis: 1000 }), code);
+    }
+    await assert.rejects(runOwnedProcess(path.join(directory, 'missing-command'), [],
+      { stdio: 'ignore', timeoutMillis: 1000 }), { code: 'ENOENT' });
   } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 });
 
