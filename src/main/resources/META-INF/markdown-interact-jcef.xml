@@ -1,0 +1,4 @@
+<idea-plugin>
+  <!-- The optional legacy depends entry in plugin.xml supplies JCEF visibility.
+       Module dependencies inside an optional sub-descriptor are ignored by IDEA. -->
+</idea-plugin>

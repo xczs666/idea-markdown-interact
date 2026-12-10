@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "context": {
+    "environment": {
+      "chromiumExtraArgs": "--disable-background-timer-throttling,--disable-renderer-backgrounding,--disable-backgrounding-occluded-windows",
+      "ideBuild": "263.8311.190",
+      "javaVendor": "JetBrains s.r.o.",
+      "javaVersion": "25.0.5.1+1-b635.102",
+      "osArch": "aarch64",
+      "osVersion": "26.7.3",
+      "readinessProbe": {
+        "pollMillis": 5,
+        "timeoutMillis": 100,
+        "transitionGuard": true,
+        "viewportGuard": true
+      },
+      "runtime": "v26.14.0 | crossnote 0.9.31 | PlantUML 1.2026.6 ready | bundled runtime offline",
+      "viewport": {
+        "height": 867,
+        "visibility": "visible",
+        "width": 1210
+      }
+    },
+    "fixtureSha256": "83a93e095a433391adb950f24111451d63a6eaf5cce59ded388b4ce1df7d802b",
+    "host": {
+      "arch": "arm64",
+      "cpuModel": "Apple M1 Pro",
+      "logicalCpus": 10,
+      "nodeVersion": "v26.14.0",
+      "physicalMemoryBytes": 17179869184,
+      "platform": "darwin"
+    },
+    "ide": {
+      "build": "263.8311.190",
+      "version": "2026.3.1"
+    },
+    "measurement": {
+      "iterations": 20,
+      "warmups": 3
+    },
+    "protocol": "idea-preview-performance-v4",
+    "settings": {
+      "floatingTocEnabled": true,
+      "floatingTocPosition": "right",
+      "floatingTocWidth": 300,
+      "layout": "SHOW_PREVIEW",
+      "refreshDelayMillis": 300,
+      "renderTimeoutMillis": 30000,
+      "toolWindows": "hidden",
+      "windowHeight": 960,
+      "windowWidth": 1280
+    }
+  },
+  "contextSha256": "57787da3e2694083c986d90d7e18739136d3aa874e5b59f452fdb9718b54ab98",
+  "runs": 2,
+  "pluginSha256s": [
+    "31b47b0547483a4768b16e6d4688c2a394848fab15215eacc2d7547b7cc622e1"
+  ],
+  "metrics": {
+    "reload": {
+      "count": 40,
+      "p50Ms": 1073.255209,
+      "p95Ms": 1317.098,
+      "minMs": 958.847125,
+      "maxMs": 1512.396208,
+      "meanMs": 1104.0353062749998
+    },
+    "source_update": {
+      "count": 40,
+      "p50Ms": 1194.571334,
+      "p95Ms": 1705.899958,
+      "minMs": 1003.672583,
+      "maxMs": 1956.979292,
+      "meanMs": 1251.983467775
+    },
+    "burst_update": {
+      "count": 40,
+      "p50Ms": 1114.32725,
+      "p95Ms": 1376.153875,
+      "minMs": 997.797625,
+      "maxMs": 1574.180917,
+      "meanMs": 1159.48735835
+    },
+    "reopen": {
+      "count": 40,
+      "p50Ms": 1328.577084,
+      "p95Ms": 1780.53925,
+      "minMs": 1122.203375,
+      "maxMs": 2025.344458,
+      "meanMs": 1383.2219395000002
+    }
+  },
+  "sessions": [
+    {
+      "pluginSha256": "31b47b0547483a4768b16e6d4688c2a394848fab15215eacc2d7547b7cc622e1",
+      "firstPreviewMs": 12284.986125,
+      "runtimeCache": "provided",
+      "resources": {
+        "before": {
+          "heapCommittedBytes": 1396703232,
+          "jvmUptimeMillis": 27538,
+          "heapUsedBytes": 1057913168
+        },
+        "after": {
+          "heapCommittedBytes": 2147483648,
+          "jvmUptimeMillis": 145000,
+          "heapUsedBytes": 1257624720
+        }
+      },
+      "medians": {
+        "reload": 1064.271667,
+        "source_update": 1252.331167,
+        "burst_update": 1172.990042,
+        "reopen": 1328.577084
+      }
+    },
+    {
+      "pluginSha256": "31b47b0547483a4768b16e6d4688c2a394848fab15215eacc2d7547b7cc622e1",
+      "firstPreviewMs": 16745.134792,
+      "runtimeCache": "provided",
+      "resources": {
+        "before": {
+          "jvmUptimeMillis": 27950,
+          "heapUsedBytes": 555112352,
+          "heapCommittedBytes": 1412431872
+        },
+        "after": {
+          "jvmUptimeMillis": 141163,
+          "heapUsedBytes": 1830412712,
+          "heapCommittedBytes": 2147483648
+        }
+      },
+      "medians": {
+        "reload": 1073.255209,
+        "source_update": 1121.174708,
+        "burst_update": 1081.30025,
+        "reopen": 1326.362458
+      }
+    }
+  ],
+  "kind": "idea-preview-performance-baseline",
+  "createdAt": "2026-12-10T04:05:20.225Z",
+  "policy": {
+    "minimumRuns": 2,
+    "minimumSamplesPerMetric": 20,
+    "minimumWarmups": 3,
+    "relativeTolerance": 0.25,
+    "absoluteToleranceMs": 100,
+    "statistics": [
+      "p50Ms",
+      "p95Ms"
+    ]
+  },
+  "source": {
+    "artifact": "markdown-interact-0.1.12.jar",
+    "version": "0.1.12",
+    "sha256": "0782228bc6bba18e342a72d69efdea380cea42146a946f8a85278d86835d8c7e",
+    "measuredSha256": "31b47b0547483a4768b16e6d4688c2a394848fab15215eacc2d7547b7cc622e1",
+    "jcefMetadataShim": true,
+    "productionBytecodeUnchanged": true
+  }
+}

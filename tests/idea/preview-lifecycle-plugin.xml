@@ -1,0 +1,11 @@
+<idea-plugin>
+  <id>markdowninteract.preview.lifecycle.tests</id>
+  <name>Markdown Interact Preview Lifecycle Tests</name>
+  <vendor>Local Tests</vendor>
+  <depends>com.github.markdowninteract</depends>
+  <depends>org.intellij.plugins.markdown</depends>
+  <depends optional="true" config-file="markdown-interact-jcef.xml">com.intellij.modules.jcef</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="com.github.markdowninteract.tests.PreviewLifecycleIdeaIntegration"/>
+  </extensions>
+</idea-plugin>

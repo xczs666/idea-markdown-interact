@@ -3,6 +3,7 @@ package com.github.markdowninteract;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.intellij.ide.BrowserUtil;
+import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.command.WriteCommandAction;
@@ -50,7 +51,7 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
-public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
+public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel, Disposable.Parent {
     private static final Gson GSON = new Gson();
     private static final Logger LOG = Logger.getInstance(MarkdownInteractHtmlPanel.class);
     private static final long SYNC_SUPPRESSION_MILLIS = 600;
@@ -62,6 +63,7 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
     private final JBCefJSQuery bridge;
     private final Alarm renderAlarm;
     private final Alarm sourceScrollAlarm;
+    private final Object lifecycleLock = new Object();
     private final AtomicLong renderGeneration = new AtomicLong();
     private final AtomicLong renderInvalidation = new AtomicLong();
     private final List<ScrollListener> scrollListeners = new CopyOnWriteArrayList<>();
@@ -150,6 +152,7 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
     }
 
     private void setHtmlForFile(int initialScrollOffset, @Nullable VirtualFile file) {
+        if (disposed) return;
         if (file == null) file = initialFile;
         if (file == null) return;
         if (currentFile != file) { textEditing = false; textEditScrollTop = -1; }
@@ -160,6 +163,7 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
     }
 
     @Override public void reloadWithOffset(int offset) {
+        if (disposed) return;
         requestedSourceOffset = offset;
         renderInvalidation.incrementAndGet();
         VirtualFile file = currentFile != null ? currentFile : initialFile;
@@ -168,18 +172,22 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
     }
 
     @Override public void scrollToMarkdownSrcOffset(int offset, boolean smooth) {
+        if (disposed) return;
         requestedSourceOffset = offset;
         VirtualFile file = currentFile != null ? currentFile : initialFile;
         if (file != null) logEditorScrollInput("scrollToMarkdownSrcOffset", file, offset);
         if (System.currentTimeMillis() < suppressEditorToPreviewUntil) return;
-        pendingEditorSourceOffset = offset;
-        pendingEditorScrollSmooth = smooth;
-        sourceScrollAlarm.cancelAllRequests();
-        sourceScrollAlarm.addRequest(() -> {
-            if (!disposed && System.currentTimeMillis() >= suppressEditorToPreviewUntil) {
-                executeScroll(pendingEditorSourceOffset, pendingEditorScrollSmooth);
-            }
-        }, 40);
+        synchronized (lifecycleLock) {
+            if (disposed || sourceScrollAlarm.isDisposed()) return;
+            pendingEditorSourceOffset = offset;
+            pendingEditorScrollSmooth = smooth;
+            sourceScrollAlarm.cancelAllRequests();
+            sourceScrollAlarm.addRequest(() -> {
+                if (!disposed && System.currentTimeMillis() >= suppressEditorToPreviewUntil) {
+                    executeScroll(pendingEditorSourceOffset, pendingEditorScrollSmooth);
+                }
+            }, 40);
+        }
     }
 
     public @Nullable Object scrollTo(@NotNull Editor editor, int visualLine, @NotNull Continuation<? super Unit> continuation) {
@@ -196,12 +204,25 @@ public final class MarkdownInteractHtmlPanel implements MarkdownHtmlPanel {
     @Override public void removeScrollListener(@NotNull ScrollListener listener) { scrollListeners.remove(listener); }
     @Override public @Nullable Project getProject() { return project; }
     @Override public @Nullable VirtualFile getVirtualFile() { return currentFile; }
-    @Override public void dispose() { disposed = true; renderGeneration.incrementAndGet(); }
+    // Disposer releases children before calling dispose(). Stop accepting callbacks
+    // before the alarms and browser are released, including during child disposal.
+    @Override public void beforeTreeDispose() { dispose(); }
+
+    @Override public void dispose() {
+        synchronized (lifecycleLock) {
+            if (disposed) return;
+            disposed = true;
+            renderGeneration.incrementAndGet();
+        }
+    }
 
     private void scheduleRender(VirtualFile file) {
-        long generation = renderGeneration.incrementAndGet();
-        renderAlarm.cancelAllRequests();
-        renderAlarm.addRequest(() -> render(file, generation), MarkdownInteractSettings.getInstance().getState().refreshDelayMillis);
+        synchronized (lifecycleLock) {
+            if (disposed || renderAlarm.isDisposed()) return;
+            long generation = renderGeneration.incrementAndGet();
+            renderAlarm.cancelAllRequests();
+            renderAlarm.addRequest(() -> render(file, generation), MarkdownInteractSettings.getInstance().getState().refreshDelayMillis);
+        }
     }
 
     private void render(VirtualFile file, long generation) {

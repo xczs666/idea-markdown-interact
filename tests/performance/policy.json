@@ -1,0 +1,8 @@
+{
+  "minimumRuns": 2,
+  "minimumSamplesPerMetric": 20,
+  "minimumWarmups": 3,
+  "relativeTolerance": 0.25,
+  "absoluteToleranceMs": 100,
+  "statistics": ["p50Ms", "p95Ms"]
+}
