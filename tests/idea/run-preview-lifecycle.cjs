@@ -82,7 +82,14 @@ async function main() {
     path.join(root, 'manifest/META-INF/markdown-interact-jcef.xml'));
   if (values.fixture) fs.copyFileSync(path.resolve(values.fixture), path.join(root, 'project/reported.md'));
   const performanceFixture = path.join(__dirname, '../performance/fixture.md');
-  if (performanceMode !== 'off') fs.copyFileSync(performanceFixture, path.join(root, 'project/performance.md'));
+  let fixtureSha256;
+  if (performanceMode !== 'off') {
+    // Bind the report to the exact initial bytes supplied to this IDEA run.
+    // Both the source fixture and the benchmark's local document can change.
+    const fixtureContent = fs.readFileSync(performanceFixture);
+    fs.writeFileSync(path.join(root, 'project/performance.md'), fixtureContent);
+    fixtureSha256 = crypto.createHash('sha256').update(fixtureContent).digest('hex');
+  }
   if (values['runtime-cache']) {
     const runtime = path.resolve(values['runtime-cache']);
     if (!fs.statSync(runtime).isDirectory()) throw new Error('--runtime-cache must be an extracted runtime directory');
@@ -156,8 +163,7 @@ async function main() {
     const metrics = require('../performance/metrics.cjs');
     const policy = require('../performance/policy.json');
     const file = path.join(root, 'performance.json');
-    performance = { ...JSON.parse(fs.readFileSync(file, 'utf8')), pluginSha256,
-      fixtureSha256: crypto.createHash('sha256').update(fs.readFileSync(performanceFixture)).digest('hex'),
+    performance = { ...JSON.parse(fs.readFileSync(file, 'utf8')), pluginSha256, fixtureSha256,
       host: { platform: process.platform, arch: process.arch, cpuModel: os.cpus()[0].model,
         logicalCpus: os.cpus().length, physicalMemoryBytes: os.totalmem(), nodeVersion: process.version },
       ide: { version: info.version, build: info.buildNumber }, runtimeCache: values['runtime-cache'] ? 'provided' : 'fresh' };

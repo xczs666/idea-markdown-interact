@@ -39,17 +39,22 @@ async function runOwnedProcess(command, args, options = {}) {
   try {
     if (child.pid) onStart?.(child);
     const code = await completion;
-    // A finished group leader may leave a descendant that ignored SIGTERM.
-    // The group is owned exclusively by this completed test worker.
-    signalGroup('SIGKILL');
     if (interrupted) throw new Error(`${label} ${interrupted}; its owned process group was stopped`);
     return completed ? 0 : code;
   } finally {
-    clearTimeout(timeout);
-    clearTimeout(escalation);
-    clearInterval(completionPoll);
-    process.removeListener('SIGINT', interrupt);
-    process.removeListener('SIGTERM', interrupt);
+    try {
+      // Startup callbacks can fail after spawn. Always stop the owned group,
+      // including descendants left behind by an already exited group leader.
+      signalGroup('SIGKILL');
+      // Reap the child before returning or rethrowing the original failure.
+      await completion.catch(() => {});
+    } finally {
+      clearTimeout(timeout);
+      clearTimeout(escalation);
+      clearInterval(completionPoll);
+      process.removeListener('SIGINT', interrupt);
+      process.removeListener('SIGTERM', interrupt);
+    }
   }
 }
 
