@@ -29,13 +29,14 @@
     · <a href="https://github.com/xczs666/idea-markdown-interact/blob/main/PRIVACY.md">Privacy</a></p>
   ]]></description>
   <change-notes><![CDATA[
-    <p>0.1.12: Single-click a Markdown table cell to select its exact source;
-    double-click to edit only that cell. Cell edits preserve neighboring columns,
-    formatting, empty cells and escaped pipes, with IDEA undo/redo support.</p>
+    <p>0.1.13: Ignore late preview callbacks during panel disposal and prevent
+    rendering and scrolling from using disposed resources.</p>
   ]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>
   <depends>org.intellij.plugins.markdown</depends>
+  <!-- JCEF moved out of the platform into a bundled plugin in IDEA 2026.3. -->
+  <depends optional="true" config-file="markdown-interact-jcef.xml">com.intellij.modules.jcef</depends>
 
   <extensions defaultExtensionNs="org.intellij.markdown">
     <html.panel.provider implementation="com.github.markdowninteract.MarkdownInteractHtmlPanelProvider" />

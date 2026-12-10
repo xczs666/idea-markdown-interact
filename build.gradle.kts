@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.github.markdowninteract"
-version = "0.1.12"
+version = "0.1.13"
 
 // Keep plugin artifacts independent of the repository and Gradle project name.
 val pluginArtifactName = "markdown-interact"

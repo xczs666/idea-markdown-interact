@@ -1,0 +1,5 @@
+{
+  "samplesPerMetric": 2,
+  "warmups": 1,
+  "budgetMillis": 60000
+}

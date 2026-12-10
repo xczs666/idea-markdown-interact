@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.13
+
+- Ignore late preview updates while a panel and its child resources are being disposed.
+- Prevent rendering and scroll requests from being scheduled on disposed alarms.
+- Declare the bundled JCEF plugin dependency used by IDEA 2026.3 while retaining support for earlier IDEA versions.
+
 ## 0.1.12
 
 - Select the exact Markdown table cell source with a single click and edit only that cell with a double click.
